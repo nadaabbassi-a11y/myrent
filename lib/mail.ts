@@ -44,7 +44,7 @@ export async function sendMail(to: string, subject: string, text: string, html?:
     if (brevo?.success) return brevo;
   }
   if (process.env.RESEND_API_KEY && resend) {
-    const fromEmail = process.env.RESEND_FROM_EMAIL || "MyRent <onboarding@resend.dev>";
+    const fromEmail = process.env.RESEND_FROM_EMAIL || "MyRent <noreply@my-rent.ca>";
     const { error } = await resend.emails.send({
       from: fromEmail,
       to,

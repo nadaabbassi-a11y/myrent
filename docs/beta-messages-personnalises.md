@@ -1,7 +1,7 @@
 # Messages beta personnalisés — MyRent
 
 **Remplissez les champs `[…]` puis copiez-collez.**  
-**Liens :** https://myrent-ca.vercel.app/beta · https://myrent-ca.vercel.app/auth/signup?role=LANDLORD
+**Liens :** https://www.my-rent.ca/beta · https://www.my-rent.ca/auth/signup?role=LANDLORD
 
 ---
 
@@ -23,10 +23,10 @@ Je sais que tu gères [logements / ex. ton 4½ à Rosemont] — je lance MyRent,
 une plateforme québécoise pour proprios : publier sur Kijiji et Facebook en 1 clic,
 candidatures en ligne, bail TAL et loyers Stripe.
 
-Je cherche 3-5 proprios pour une beta privée (gratuite jusqu'en décembre,
+Je cherche 3-5 proprios pour une beta privée (gratuite pendant la beta,
 je t'aide à publier ta 1re annonce en 30 min).
 
-Ça t'intéresse ? 👉 myrent-ca.vercel.app/beta
+Ça t'intéresse ? 👉 www.my-rent.ca/beta
 Ou on se parle 15 min cette semaine ?
 — Nada
 ```
@@ -48,9 +48,9 @@ C'est une plateforme québécoise que j'ai construite pour centraliser :
 • Bail TAL + signature électronique
 • Loyers Stripe
 
-Beta privée — gratuit jusqu'en décembre 2026 :
-→ Inscription : https://myrent-ca.vercel.app/auth/signup?role=LANDLORD
-→ Détails : https://myrent-ca.vercel.app/beta
+Beta privée — gratuit pendant la beta :
+→ Inscription : https://www.my-rent.ca/auth/signup?role=LANDLORD
+→ Détails : https://www.my-rent.ca/beta
 
 Je t'offre 30 min pour publier ta 1re annonce ensemble.
 En échange, 15 min de feedback quand tu auras testé.
@@ -77,7 +77,7 @@ Salut [Prénom] ! Quick question : tu as un logement à [Ville] qui se libère
 bientôt ou une annonce active ?
 
 Je cherche 2-3 proprios pour tester MyRent (beta gratuite) — outil QC pour
-publier partout + candidatures + bail TAL. myrent-ca.vercel.app/beta
+publier partout + candidatures + bail TAL. www.my-rent.ca/beta
 
 Tu as 15 min cette semaine ?
 ```
@@ -99,7 +99,7 @@ Tu connais quelqu'un avec 1-3 logements qui cherche à simplifier
 Kijiji + paperasse + bail TAL ?
 
 Ou c'est peut-être ton cas 🙂
-https://myrent-ca.vercel.app/beta
+https://www.my-rent.ca/beta
 
 Merci !
 Nada
@@ -120,7 +120,7 @@ J'ai un outil qui syndique la même annonce sur FB + LesPAC en quelques clics
 + pipeline candidatures → bail TAL.
 
 Beta gratuite, 5 places. Intéressé(e) ?
-myrent-ca.vercel.app/beta
+www.my-rent.ca/beta
 ```
 
 ---
@@ -143,7 +143,7 @@ de confiance pour la beta.
 Si tu as un logement à louer (ou bientôt), je t'installe tout gratuitement
 et on fait ta 1re annonce ensemble.
 
-https://myrent-ca.vercel.app/beta
+https://www.my-rent.ca/beta
 
 Bises,
 Nada
@@ -161,7 +161,7 @@ Nada
 ```
 Bonjour,
 
-Je suis Nada Abbassi, fondatrice de MyRent (https://myrent-ca.vercel.app),
+Je suis Nada Abbassi, fondatrice de MyRent (https://www.my-rent.ca),
 plateforme québécoise de gestion locative pour propriétaires (1–10 logements).
 
 Fonctionnalités alignées avec les pratiques CORPIQ :
@@ -170,12 +170,12 @@ Fonctionnalités alignées avec les pratiques CORPIQ :
 • Syndication annonces (Kijiji, Facebook, LesPAC, DuProprio…)
 • Pipeline visuel : annonce → leads → candidature → bail → loyer
 
-Nous lançons une beta privée (3–5 propriétaires, gratuite jusqu'en décembre 2026)
+Nous lançons une beta privée (3–5 propriétaires, gratuite pendant la beta)
 et souhaitons :
 1. Proposer l'accès à des membres intéressés par un outil numérique complet
 2. Explorer une présentation 20 min (webinaire ou section régionale)
 
-Page beta : https://myrent-ca.vercel.app/beta
+Page beta : https://www.my-rent.ca/beta
 One-pager joint.
 
 Seriez-vous disponible pour un appel de 15 minutes ?
@@ -203,7 +203,7 @@ Je recherche 2 propriétaires locaux pour une beta gratuite (accompagnement incl
 Serait-il possible de mentionner l'initiative dans votre prochaine infolettre
 ou auprès de membres avec vacance imminente ?
 
-https://myrent-ca.vercel.app/beta
+https://www.my-rent.ca/beta
 
 Merci,
 Nada Abbassi · nadaabbassi.0012@gmail.com
@@ -226,9 +226,9 @@ MyRent centralise tout dans un pipeline visuel :
 ✅ Loyers Stripe
 
 Je cherche 3 à 5 proprios (1–3 logements) pour une beta GRATUITE
-jusqu'en décembre, avec accompagnement 1:1.
+avec accompagnement 1:1.
 
-👉 https://myrent-ca.vercel.app/beta
+👉 https://www.my-rent.ca/beta
 
 Commentez « BETA » ou envoyez-moi un MP si vous avez une vacance
 dans les 60 prochains jours.
@@ -263,7 +263,7 @@ Nada · MyRent
 ```
 Proprio ici aussi — j'ai justement lancé un outil QC (MyRent) qui centralise
 annonces + candidatures + bail TAL. Je cherche 2-3 beta testeurs gratuits
-si ça peut aider : myrent-ca.vercel.app/beta
+si ça peut aider : www.my-rent.ca/beta
 ```
 
 ---
@@ -272,7 +272,7 @@ si ça peut aider : myrent-ca.vercel.app/beta
 
 1. **Merci** — « Qu'est-ce qui te prend le plus de temps aujourd'hui quand tu loues ? »
 2. **Contexte** — logements, ville, vacance ou non, où tu publies
-3. **Demo 5 min** — pipeline + syndication (partage écran myrent-ca.vercel.app)
+3. **Demo 5 min** — pipeline + syndication (partage écran www.my-rent.ca)
 4. **Engagement** — « On publie ta 1re annonce ensemble demain 30 min ? »
 5. **Suivi** — envoyer lien signup + noter dans le Google Sheet
 

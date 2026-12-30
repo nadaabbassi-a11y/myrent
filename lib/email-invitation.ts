@@ -209,7 +209,7 @@ export async function sendApplicationInvitation({
 
   if (process.env.RESEND_API_KEY && resend) {
     try {
-      const fromEmail = process.env.RESEND_FROM_EMAIL || "MyRent <onboarding@resend.dev>";
+      const fromEmail = process.env.RESEND_FROM_EMAIL || "MyRent <noreply@my-rent.ca>";
       const { data, error } = await resend.emails.send({
         from: fromEmail,
         to: email,
@@ -241,7 +241,7 @@ export function invitationEmailError(error: unknown): string | undefined {
         : undefined;
   if (!message) return undefined;
   if (message.includes("testing emails") || message.includes("verify a domain")) {
-    return "L'envoi automatique n'atteint que l'adresse du compte Resend tant que myrent.ca n'est pas vérifié.";
+    return "L'envoi automatique n'atteint que l'adresse du compte Resend tant que my-rent.ca n'est pas vérifié.";
   }
   return message;
 }

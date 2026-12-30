@@ -59,9 +59,7 @@ export async function sendWelcomeEmail({ name, email, role }: WelcomeEmailProps)
       return { success: true, id: 'dev-mode' };
     }
 
-    // Utiliser onboarding@resend.dev pour les tests (limité à l'adresse vérifiée du compte)
-    // Pour la production, vérifiez un domaine sur resend.com/domains
-    const fromEmail = process.env.RESEND_FROM_EMAIL || 'MyRent <onboarding@resend.dev>';
+    const fromEmail = process.env.RESEND_FROM_EMAIL || 'MyRent <noreply@my-rent.ca>';
     
     const { data, error } = await resend.emails.send({
       from: fromEmail,

@@ -11,6 +11,12 @@
     "app/api/**/*.ts": {
       "maxDuration": 30
     }
-  }
+  },
+  "crons": [
+    {
+      "path": "/api/cron/rent-debits",
+      "schedule": "0 11 * * *"
+    }
+  ]
 }
 

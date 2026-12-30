@@ -1,6 +1,6 @@
 # Recrutement beta — 3 à 5 propriétaires
 
-**Objectif :** 3–5 proprios actifs d'ici 2 semaines · **Prod :** https://myrent-ca.vercel.app  
+**Objectif :** 3–5 proprios actifs d'ici 2 semaines · **Prod :** https://www.my-rent.ca  
 **Contact :** Nada Abbassi · nadaabbassi.0012@gmail.com · **Page beta :** `/beta`
 
 ### Fichiers compagnons
@@ -37,7 +37,7 @@
 
 ## Offre beta (à communiquer tel quel)
 
-> **Beta privée MyRent — gratuite jusqu'en décembre 2026**
+> **Beta privée MyRent — gratuite pendant la beta**
 >
 > - Accès complet : annonces, syndication, candidatures, bail TAL, signatures
 > - Accompagnement 1:1 pour publier votre 1re annonce (30 min)
@@ -67,7 +67,7 @@ publier sur Kijiji/FB en 1 clic, candidatures en ligne, bail TAL + loyers Stripe
 Je cherche 3-5 proprios pour une beta privée (gratuite, accompagnement perso).
 Tu as un logement à louer ou qui se libère bientôt ?
 
-👉 myrent-ca.vercel.app/beta
+👉 www.my-rent.ca/beta
 Ou 15 min au tel cette semaine ?
 ```
 
@@ -85,13 +85,13 @@ J'ai construit MyRent : annonce → leads → candidature → bail TAL → loyer
 le tout dans un seul pipeline. C'est live en prod.
 
 Je recrute 3 à 5 propriétaires pour une beta privée :
-• Gratuit jusqu'en décembre 2026
+• Gratuit pendant la beta
 • Je t'aide à publier ta 1re annonce (30 min)
 • Tarif fondateur garanti après la beta
 
 Intéressé(e) ?
-→ Inscription : https://myrent-ca.vercel.app/auth/signup?role=LANDLORD
-→ Page beta : https://myrent-ca.vercel.app/beta
+→ Inscription : https://www.my-rent.ca/auth/signup?role=LANDLORD
+→ Page beta : https://www.my-rent.ca/beta
 → Réponds à ce courriel ou book 15 min : [lien Calendly si dispo]
 
 Merci !
@@ -118,7 +118,7 @@ nadaabbassi.0012@gmail.com
 ```
 Bonjour,
 
-Je suis Nada Abbassi, fondatrice de MyRent (myrent-ca.vercel.app),
+Je suis Nada Abbassi, fondatrice de MyRent (www.my-rent.ca),
 une plateforme québécoise de gestion locative pour propriétaires
 avec 1 à 10 logements.
 
@@ -170,7 +170,7 @@ MyRent centralise tout :
 Je cherche 3 à 5 propriétaires (1–3 logements) pour une beta GRATUITE
 jusqu'en décembre, avec accompagnement perso.
 
-👉 myrent-ca.vercel.app/beta
+👉 www.my-rent.ca/beta
 
 Commentez « BETA » ou envoyez-moi un MP si vous avez un logement
 à louer dans les 60 prochains jours.
@@ -190,7 +190,7 @@ Commentez « BETA » ou envoyez-moi un MP si vous avez un logement
 ```
 Justement je travaille là-dessus — j'ai lancé MyRent (plateforme QC)
 pour centraliser annonces, candidatures CORPIQ et bail TAL.
-Je cherche 2-3 proprios en beta gratuite si ça t'intéresse : myrent-ca.vercel.app/beta
+Je cherche 2-3 proprios en beta gratuite si ça t'intéresse : www.my-rent.ca/beta
 ```
 
 ---

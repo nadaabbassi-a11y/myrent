@@ -73,8 +73,8 @@ Annonce → Leads → Candidature → Bail → Loyer
 | Paiements Stripe | ✅ Live | Dépôt + mensuel |
 | Navigation 3 piliers | ✅ Live | UX simplifiée |
 
-**Site :** [myrent.ca](https://myrent.ca)  
-**Demo live :** [myrent.ca/landlord/pipeline](https://myrent.ca/landlord/pipeline) *(staging : [myrent-ca.vercel.app](https://myrent-ca.vercel.app))*  
+**Site :** [www.my-rent.ca](https://www.my-rent.ca)  
+**Demo live :** [www.my-rent.ca/landlord/pipeline](https://www.my-rent.ca/landlord/pipeline) *(staging : [www.my-rent.ca](https://www.my-rent.ca))*  
 **Codebase :** 95 commits · 81 routes API · 60 pages · ~43 K lignes TypeScript
 
 ---
@@ -197,7 +197,7 @@ Annonce → Leads → Candidature → Bail → Loyer
 
 > *« Un propriétaire ne devrait jamais republier la même annonce deux fois manuellement. »*
 
-**MyRent** — [myrent.ca](https://myrent.ca) · [nadaabbassi.0012@gmail.com](mailto:nadaabbassi.0012@gmail.com)
+**MyRent** — [www.my-rent.ca](https://www.my-rent.ca) · [nadaabbassi.0012@gmail.com](mailto:nadaabbassi.0012@gmail.com)
 
 ---
 

@@ -156,7 +156,7 @@ Vous avez deux options :
 Modifiez votre code pour utiliser l'URL de production :
 
 ```typescript
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://myrent-ca.vercel.app';
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://www.my-rent.ca';
 ```
 
 ## 🔄 Workflow de développement

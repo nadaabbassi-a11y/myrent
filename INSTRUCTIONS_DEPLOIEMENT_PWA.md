@@ -29,17 +29,17 @@ git push origin main
 
 Une fois déployé, vérifiez que ces URLs sont accessibles :
 
-- ✅ `https://myrent-ca.vercel.app/manifest.json` (doit retourner le JSON)
-- ✅ `https://myrent-ca.vercel.app/icon-192x192.svg` (doit afficher l'icône)
-- ✅ `https://myrent-ca.vercel.app/icon-512x512.svg` (doit afficher l'icône)
-- ✅ `https://myrent-ca.vercel.app/apple-touch-icon.svg` (doit afficher l'icône)
+- ✅ `https://www.my-rent.ca/manifest.json` (doit retourner le JSON)
+- ✅ `https://www.my-rent.ca/icon-192x192.svg` (doit afficher l'icône)
+- ✅ `https://www.my-rent.ca/icon-512x512.svg` (doit afficher l'icône)
+- ✅ `https://www.my-rent.ca/apple-touch-icon.svg` (doit afficher l'icône)
 
 ## 📱 Installation sur iPhone
 
 ### Sur iPhone (Safari uniquement)
 
 1. **Ouvrez Safari** (pas Chrome ou autre)
-2. **Allez sur** : `https://myrent-ca.vercel.app`
+2. **Allez sur** : `https://www.my-rent.ca`
 3. **Appuyez sur le bouton de partage** (carré avec flèche vers le haut)
 4. **Faites défiler** et sélectionnez **"Sur l'écran d'accueil"**
 5. **Personnalisez le nom** si nécessaire

@@ -7,7 +7,7 @@ const config: CapacitorConfig = {
   server: {
     // En développement, pointez vers votre serveur local
     // En production, pointez vers votre URL Vercel
-    url: process.env.CAPACITOR_SERVER_URL || 'https://myrent-ca.vercel.app',
+    url: process.env.CAPACITOR_SERVER_URL || 'https://www.my-rent.ca',
     cleartext: false
   },
   ios: {

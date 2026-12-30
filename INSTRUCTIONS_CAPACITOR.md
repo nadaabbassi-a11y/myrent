@@ -14,7 +14,7 @@ Modifiez votre code pour utiliser l'URL de production Vercel pour toutes les req
 
 ```typescript
 // Créez un fichier lib/api-config.ts
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'https://myrent-ca.vercel.app';
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'https://www.my-rent.ca';
 
 export const apiUrl = (path: string) => {
   return `${API_BASE_URL}${path}`;

@@ -96,7 +96,6 @@ const nextConfig = {
       { source: '/settings/language', destination: '/settings', permanent: false },
       { source: '/test', destination: '/', permanent: false },
       { source: '/debug', destination: '/', permanent: false },
-      { source: '/beta', destination: '/', permanent: false },
     ]
   },
 }

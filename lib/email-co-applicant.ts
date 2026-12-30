@@ -62,7 +62,7 @@ export async function sendCoApplicantInvitation({
   }
 
   try {
-    const fromEmail = process.env.RESEND_FROM_EMAIL || 'MyRent <onboarding@resend.dev>';
+    const fromEmail = process.env.RESEND_FROM_EMAIL || 'MyRent <noreply@my-rent.ca>';
     
     const subject = isVerification
       ? `Vérification de vos informations - ${listingTitle}`

@@ -71,8 +71,8 @@ Annonce ──→ Leads ──→ Candidature ──→ Bail ──→ Loyer
 | Paiements Stripe (dépôt + mensuel) | ✅ Live |
 | Navigation 3 piliers proprio | ✅ Live |
 
-**Site :** [myrent.ca](https://myrent.ca)  
-**Demo :** [myrent.ca/landlord/pipeline](https://myrent.ca/landlord/pipeline) *(staging : myrent-ca.vercel.app)*
+**Site :** [www.my-rent.ca](https://www.my-rent.ca)  
+**Demo :** [www.my-rent.ca/landlord/pipeline](https://www.my-rent.ca/landlord/pipeline) *(staging : www.my-rent.ca)*
 
 **Codebase :** 95 commits · 81 API · 60 pages · ~43 K lignes
 
@@ -189,4 +189,4 @@ Annonce ──→ Leads ──→ Candidature ──→ Bail ──→ Loyer
 Fondatrice & CEO, MyRent  
 📧 nadaabbassi.0012@gmail.com  
 🔗 github.com/nadaabbassi-a11y/myrent  
-🌐 [myrent.ca](https://myrent.ca)
+🌐 [www.my-rent.ca](https://www.my-rent.ca)

@@ -22,4 +22,4 @@ mv *.pdf docs/
 
 ## Contact
 
-**Nada Abbassi** · nadaabbassi.0012@gmail.com · [myrent.ca](https://myrent.ca)
+**Nada Abbassi** · nadaabbassi.0012@gmail.com · [www.my-rent.ca](https://www.my-rent.ca)

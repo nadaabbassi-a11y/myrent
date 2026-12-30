@@ -113,8 +113,8 @@ Q3 2027  1 000 proprios · MRR 25 K$
 
 **Fondatrice :** Nada Abbassi  
 **Email :** nadaabbassi.0012@gmail.com  
-**Web :** [myrent.ca](https://myrent.ca) *(staging : myrent-ca.vercel.app)*  
-**Demo :** myrent.ca/landlord/pipeline  
+**Web :** [www.my-rent.ca](https://www.my-rent.ca) *(staging : www.my-rent.ca)*  
+**Demo :** www.my-rent.ca/landlord/pipeline  
 **GitHub :** [github.com/nadaabbassi-a11y/myrent](https://github.com/nadaabbassi-a11y/myrent)  
 **Docs :** [`PRD.md`](PRD.md) · [`PITCH.md`](PITCH.md) · [`PITCH_SLIDES.md`](PITCH_SLIDES.md)
 

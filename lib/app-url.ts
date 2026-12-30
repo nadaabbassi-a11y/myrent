@@ -25,7 +25,7 @@ export function getAppUrl() {
     process.env.NEXT_PUBLIC_APP_URL,
     process.env.VERCEL_PROJECT_PRODUCTION_URL,
     process.env.VERCEL_URL,
-    "https://myrent-ca.vercel.app",
+    "https://www.my-rent.ca",
   ];
 
   for (const candidate of candidates) {
@@ -33,5 +33,5 @@ export function getAppUrl() {
     if (url && isUsableAppUrl(url)) return url;
   }
 
-  return "https://myrent-ca.vercel.app";
+  return "https://www.my-rent.ca";
 }
