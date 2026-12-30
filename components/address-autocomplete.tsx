@@ -92,6 +92,14 @@ export function AddressAutocomplete({
       return;
     }
 
+    // Ne pas ouvrir la liste au chargement d'une adresse déjà enregistrée
+    if (!isUserTypingRef.current) {
+      setSuggestions([]);
+      setShowSuggestions(false);
+      setIsLoading(false);
+      return;
+    }
+
     setIsLoading(true);
     debounceRef.current = setTimeout(async () => {
       try {
