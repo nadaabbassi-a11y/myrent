@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { Role } from '@/lib/types';
 import { geocodeAddressWithFallback } from '@/lib/geocode';
 import { isValidCanadianPostalCode, validateAddressForGeocoding } from '@/lib/address-validation';
+import { isPublicListing } from '@/lib/public-listings';
 
 // Schéma pour accepter les URLs absolues ou les chemins relatifs
 const imageUrlSchema = z.string().refine(
@@ -333,10 +334,11 @@ export async function GET(request: NextRequest) {
       }),
     ]);
     
-    console.log('[Listings API] Requête réussie,', listings.length, 'listings trouvés');
+    const publicListings = listings.filter((listing) => isPublicListing(listing));
+    console.log('[Listings API] Requête réussie,', publicListings.length, 'listings trouvés');
 
     // Transformer les données pour le frontend
-    const formattedListings = listings.map((listing) => {
+    const formattedListings = publicListings.map((listing) => {
       let images: string[] = [];
       if (listing.images) {
         try {

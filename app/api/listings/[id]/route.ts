@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { Role } from '@/lib/types';
 import { geocodeAddressWithFallback } from '@/lib/geocode';
 import { isValidCanadianPostalCode, validateAddressForGeocoding } from '@/lib/address-validation';
+import { isPublicListing } from '@/lib/public-listings';
 
 // Schéma de validation pour le code postal canadien
 const postalCodeSchema = z.string().refine(
@@ -116,6 +117,17 @@ export async function GET(
         { error: 'Listing non trouvé' },
         { status: 404 }
       );
+    }
+
+    if (!isPublicListing(listing)) {
+      const sessionUser = await getSessionUser(request);
+      const isOwner = Boolean(sessionUser && listing.landlord?.userId === sessionUser.id);
+      if (!isOwner) {
+        return NextResponse.json(
+          { error: 'Listing non trouvé' },
+          { status: 404 }
+        );
+      }
     }
 
     // Parser les images

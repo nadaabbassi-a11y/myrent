@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
 import { Role } from "@/lib/types";
+import { isPublicListing } from "@/lib/public-listings";
 
 const STEP_KEYS = [
   "identity",
@@ -20,12 +21,22 @@ export async function GET(
 ) {
   const listing = await prisma.listing.findUnique({
     where: { id: params.id },
-    select: { id: true, title: true, address: true, city: true, price: true, bedrooms: true, status: true },
+    select: {
+      id: true,
+      title: true,
+      address: true,
+      city: true,
+      price: true,
+      bedrooms: true,
+      status: true,
+      landlord: { select: { user: { select: { email: true } } } },
+    },
   });
-  if (!listing || listing.status !== "active") {
+  if (!listing || listing.status !== "active" || !isPublicListing(listing)) {
     return NextResponse.json({ error: "Logement introuvable" }, { status: 404 });
   }
-  return NextResponse.json({ listing });
+  const { landlord: _landlord, status: _status, ...publicListing } = listing;
+  return NextResponse.json({ listing: publicListing });
 }
 
 export async function POST(
@@ -36,9 +47,9 @@ export async function POST(
     const user = await requireRole(request, Role.TENANT);
     const listing = await prisma.listing.findUnique({
       where: { id: params.id },
-      include: { landlord: true },
+      include: { landlord: { include: { user: { select: { email: true } } } } },
     });
-    if (!listing || listing.status !== "active") {
+    if (!listing || listing.status !== "active" || !isPublicListing(listing)) {
       return NextResponse.json({ error: "Logement introuvable" }, { status: 404 });
     }
 
