@@ -11,6 +11,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 import { Loader2, FileText, AlertCircle, CheckCircle, DollarSign, Calendar, Home, User, Phone, Mail, MapPin } from "lucide-react";
+import { OfficialLeaseNotice } from "@/components/official-lease";
 
 interface Lease {
   id: string;
@@ -40,6 +41,7 @@ interface Lease {
   } | null;
   application: {
     listing: {
+      id?: string;
       title: string;
       address: string | null;
       city: string;
@@ -97,6 +99,13 @@ export default function LandlordLeaseSignPage() {
 
       if (!data.lease) {
         throw new Error("Bail introuvable");
+      }
+
+      const listingId = data.lease.application?.listing?.id;
+      // Parcours officiel = dépôt du PDF TAL sur la fiche logement.
+      if (listingId && (data.lease.pdfUrl || (!data.lease.ownerSignature && !data.lease.tenantSignature))) {
+        router.replace(`/landlord/locations/${listingId}#bail`);
+        return;
       }
 
       setLease(data.lease);
@@ -297,6 +306,7 @@ export default function LandlordLeaseSignPage() {
         <main className="min-h-screen bg-gray-50 py-12">
           <div className="container mx-auto px-4 max-w-5xl">
             <div className="mb-8">
+              <OfficialLeaseNotice pdfUrl={lease.pdfUrl} />
               <h1 className="text-3xl font-bold text-gray-900 mb-2 flex items-center gap-3">
                 <FileText className="h-8 w-8 text-neutral-900" />
                 Suivi du bail
@@ -493,8 +503,9 @@ export default function LandlordLeaseSignPage() {
       <main className="min-h-screen bg-gray-50 py-12">
         <div className="container mx-auto px-4 max-w-5xl">
           <div className="mb-8">
+            <OfficialLeaseNotice pdfUrl={lease.pdfUrl} />
             <h1 className="text-3xl font-bold text-gray-900 mb-2 flex items-center gap-3">
-              <FileText className="h-8 w-8 text-violet-600" />
+              <FileText className="h-8 w-8 text-neutral-900" />
               Signature du bail - Propriétaire
             </h1>
             <p className="text-gray-600">
@@ -527,7 +538,7 @@ export default function LandlordLeaseSignPage() {
             <Card className="border-2 border-neutral-200 bg-neutral-50/30">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <FileText className="h-5 w-5 text-violet-600" />
+                  <FileText className="h-5 w-5 text-neutral-900" />
                   Signature du propriétaire
                 </CardTitle>
               </CardHeader>

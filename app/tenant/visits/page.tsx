@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Navbar } from "@/components/navbar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -136,7 +135,6 @@ export default function TenantVisits() {
   if (isLoading || isLoadingRequests) {
     return (
       <>
-        <Navbar />
         <main className="min-h-screen bg-gray-50 py-12">
           <div className="container mx-auto px-4">
             <div className="text-center">Chargement...</div>
@@ -152,7 +150,6 @@ export default function TenantVisits() {
 
   return (
     <>
-      <Navbar />
       <main className="min-h-screen bg-gray-50 py-12">
         <div className="container mx-auto px-4">
           <div className="max-w-6xl mx-auto">
@@ -223,7 +220,7 @@ export default function TenantVisits() {
                           <div className="flex items-start justify-between mb-4">
                             <div className="flex-1">
                               <Link href={`/listings/${request.listing.id}`}>
-                                <h3 className="text-xl font-semibold text-gray-900 hover:text-violet-600 transition-colors">
+                                <h3 className="text-xl font-semibold text-gray-900 hover:text-neutral-900 transition-colors">
                                   {request.listing.title}
                                 </h3>
                               </Link>
@@ -273,7 +270,7 @@ export default function TenantVisits() {
                               {request.status === "approved" && !request.hasApplication && (
                                 <Button
                                   size="sm"
-                                  className="bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 text-white"
+                                  className="bg-neutral-900 hover:bg-neutral-800 text-white font-light"
                                   onClick={async () => {
                                     try {
                                       setStartingApplication(request.id);

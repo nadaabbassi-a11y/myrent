@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { Navbar } from "@/components/navbar";
-import { PageHero, MARKETING_IMAGES } from "@/components/marketing/page-hero";
 import { SiteFooter } from "@/components/marketing/site-footer";
 import { useLanguageContext } from "@/contexts/LanguageContext";
 import { ArrowRight, Mail, CheckCircle } from "lucide-react";
@@ -24,34 +23,22 @@ export default function BetaPage() {
   return (
     <>
       <Navbar />
-      <main className="min-h-screen bg-white">
-        <PageHero image={MARKETING_IMAGES.beta} align="center" size="compact">
-          <span className="inline-block bg-white/20 text-white text-sm font-medium px-4 py-1.5 rounded-full mb-5 border border-white/30 backdrop-blur-sm">
-            {t("beta.badge")} · {t("beta.spotsLeft")}
-          </span>
-          <h1 className="text-3xl md:text-5xl font-light text-white tracking-tight mb-4">
-            {t("beta.title")}
-          </h1>
-          <p className="text-lg text-white/90 font-light max-w-2xl mx-auto mb-8 leading-relaxed">
-            {t("beta.subtitle")}
-          </p>
-          <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <Link
-              href="/auth/signup?role=LANDLORD"
-              className="inline-flex items-center justify-center gap-2 bg-white text-neutral-900 hover:bg-neutral-100 font-medium py-3.5 px-7 rounded-xl transition-colors"
-            >
+      <main className="prose-page min-h-screen bg-[#F7F4EE]">
+        <div className="mx-auto max-w-3xl px-6 pt-12 pb-4">
+          <p className="text-sm text-[#64717B]">{t("beta.badge")} · {t("beta.spotsLeft")}</p>
+          <h1 className="mt-2 text-[28px] font-semibold text-[#17212B]">{t("beta.title")}</h1>
+          <p className="mt-3 max-w-2xl text-[#64717B]">{t("beta.subtitle")}</p>
+          <div className="mt-6 flex flex-col sm:flex-row gap-3">
+            <Link href="/auth/signup?role=LANDLORD" className="btn-ink gap-2">
               {t("beta.ctaSignup")}
               <ArrowRight className="h-4 w-4" />
             </Link>
-            <a
-              href={mailto}
-              className="inline-flex items-center justify-center gap-2 text-white font-medium py-3.5 px-7 rounded-xl border border-white/40 hover:bg-white/10 transition-colors"
-            >
+            <a href={mailto} className="btn-line gap-2">
               <Mail className="h-4 w-4" />
               {t("beta.ctaEmail")}
             </a>
           </div>
-        </PageHero>
+        </div>
 
         <section className="py-16 md:py-20 bg-stone-50">
           <div className="container mx-auto px-6 max-w-5xl grid md:grid-cols-2 gap-12">
@@ -101,7 +88,7 @@ export default function BetaPage() {
         <section className="py-14 text-center border-t border-neutral-100">
           <Link
             href="/auth/signup?role=LANDLORD"
-            className="inline-flex items-center gap-2 bg-neutral-900 text-white hover:bg-neutral-800 font-medium py-3.5 px-8 rounded-xl transition-colors"
+            className="btn-ink gap-2"
           >
             {t("beta.ctaSignup")}
             <ArrowRight className="h-4 w-4" />

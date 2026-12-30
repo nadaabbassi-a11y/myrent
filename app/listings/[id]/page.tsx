@@ -868,10 +868,10 @@ export default function ListingDetailPage() {
                         )}
                         {listing.dishwasher && (
                           <div className="flex items-center gap-3">
-                            <div className="p-3 rounded-lg bg-violet-50 border border-violet-200 flex-shrink-0">
-                              <Sparkles className="h-5 w-5 text-violet-600" />
+                            <div className="p-3 rounded-lg bg-neutral-50 border border-neutral-200 flex-shrink-0">
+                              <Sparkles className="h-5 w-5 text-neutral-900" />
                             </div>
-                            <span className="text-violet-700 font-light text-sm">Lave-vaisselle</span>
+                            <span className="text-neutral-800 font-light text-sm">Lave-vaisselle</span>
                           </div>
                         )}
                         {listing.refrigerator && (
@@ -1021,10 +1021,10 @@ export default function ListingDetailPage() {
                       <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6">
                         {listing.petAllowed && (
                           <div className="flex items-center gap-3">
-                            <div className="p-3 rounded-lg bg-purple-50 border border-purple-200 flex-shrink-0">
-                              <Dog className="h-5 w-5 text-purple-600" />
+                            <div className="p-3 rounded-lg bg-neutral-50 border border-neutral-200 flex-shrink-0">
+                              <Dog className="h-5 w-5 text-neutral-900" />
                             </div>
-                            <span className="text-purple-700 font-light text-sm">Animaux acceptés</span>
+                            <span className="text-neutral-800 font-light text-sm">Animaux acceptés</span>
                           </div>
                         )}
                       </div>

@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Navbar } from "@/components/navbar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -120,7 +119,6 @@ export default function PaymentsPage() {
   if (authLoading || isLoading) {
     return (
       <>
-        <Navbar />
         <main className="min-h-screen bg-gray-50 py-12">
           <div className="container mx-auto px-4">
             <div className="text-center">{t("common.loading")}</div>
@@ -136,7 +134,6 @@ export default function PaymentsPage() {
 
   return (
     <>
-      <Navbar />
       <main className="min-h-screen bg-gray-50 py-12">
         <div className="container mx-auto px-4">
           <div className="max-w-6xl mx-auto">
@@ -207,7 +204,7 @@ export default function PaymentsPage() {
                     {t("payments.noPaymentsDesc")}
                   </p>
                   <Link href="/listings">
-                    <Button className="bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 text-white">
+                    <Button className="bg-neutral-900 hover:bg-neutral-800 text-white font-light">
                       {t("payments.browseListings")}
                     </Button>
                   </Link>
@@ -244,12 +241,12 @@ export default function PaymentsPage() {
                           </div>
                         </div>
                         <div className="text-right">
-                          <div className="text-2xl font-bold text-violet-600">
+                          <div className="text-2xl font-bold text-neutral-900">
                             {payment.amount.toLocaleString('fr-CA')} $
                           </div>
                           {payment.status === "pending" && (
                             <Button
-                              className="mt-2 bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 text-white"
+                              className="mt-2 bg-neutral-900 hover:bg-neutral-800 text-white font-light"
                               size="sm"
                             >
                               <DollarSign className="h-4 w-4 mr-1" />

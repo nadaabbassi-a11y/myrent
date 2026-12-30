@@ -787,7 +787,7 @@ export default function NewListingPage() {
                 <div className="grid grid-cols-2 gap-4">
                   {[
                     { key: "washerDryer", label: "Laveuse/sécheuse", icon: Package, color: "bg-indigo-50 border-indigo-200 text-indigo-700", iconColor: "text-indigo-600" },
-                    { key: "dishwasher", label: "Lave-vaisselle", icon: Sparkles, color: "bg-violet-50 border-violet-200 text-violet-700", iconColor: "text-violet-600" },
+                    { key: "dishwasher", label: "Lave-vaisselle", icon: Sparkles, color: "bg-neutral-50 border-neutral-200 text-neutral-800", iconColor: "text-neutral-900" },
                     { key: "refrigerator", label: "Réfrigérateur", icon: Box, color: "bg-blue-50 border-blue-200 text-blue-700", iconColor: "text-blue-600" },
                     { key: "oven", label: "Four", icon: Flame, color: "bg-orange-50 border-orange-200 text-orange-700", iconColor: "text-orange-600" },
                     { key: "microwave", label: "Micro-ondes", icon: Box, color: "bg-pink-50 border-pink-200 text-pink-700", iconColor: "text-pink-600" },
@@ -881,7 +881,7 @@ export default function NewListingPage() {
                 <div className="grid grid-cols-2 gap-4">
                   {[
                     { key: "furnished", label: "Meublé", icon: Home, color: "bg-amber-50 border-amber-200 text-amber-700", iconColor: "text-amber-600" },
-                    { key: "petAllowed", label: "Animaux acceptés", icon: Dog, color: "bg-purple-50 border-purple-200 text-purple-700", iconColor: "text-purple-600" },
+                    { key: "petAllowed", label: "Animaux acceptés", icon: Dog, color: "bg-neutral-50 border-neutral-200 text-neutral-800", iconColor: "text-neutral-900" },
                     { key: "storage", label: "Cave/entreposage", icon: Home, color: "bg-slate-50 border-slate-200 text-slate-700", iconColor: "text-slate-600" },
                   ].map((option, index) => {
                     const Icon = option.icon;

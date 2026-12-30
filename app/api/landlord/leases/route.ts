@@ -75,6 +75,7 @@ export async function GET(request: NextRequest) {
       monthlyRent: lease.monthlyRent,
       deposit: lease.deposit,
       status: lease.status,
+      pdfUrl: lease.pdfUrl,
       signedAt: lease.signedAt, // Déprécié mais gardé pour compatibilité
       tenantSignature: lease.tenantSignature ? {
         id: lease.tenantSignature.id,

@@ -1,12 +1,37 @@
+const BROKEN_APP_HOSTS = new Set([
+  "myrent-sandy.vercel.app",
+  "myrent.ca",
+  "www.myrent.ca",
+]);
+
+function normalizeUrl(raw?: string | null) {
+  const url = raw?.trim().replace(/\/$/, "");
+  if (!url) return "";
+  if (!/^https?:\/\//i.test(url)) return `https://${url}`;
+  return url;
+}
+
+function isUsableAppUrl(url: string) {
+  try {
+    const host = new URL(url).host.toLowerCase();
+    return !BROKEN_APP_HOSTS.has(host);
+  } catch {
+    return false;
+  }
+}
+
 export function getAppUrl() {
-  const explicit = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "");
-  if (explicit) return explicit;
+  const candidates = [
+    process.env.NEXT_PUBLIC_APP_URL,
+    process.env.VERCEL_PROJECT_PRODUCTION_URL,
+    process.env.VERCEL_URL,
+    "https://myrent-ca.vercel.app",
+  ];
 
-  const production = process.env.VERCEL_PROJECT_PRODUCTION_URL?.replace(/\/$/, "");
-  if (production) return `https://${production}`;
+  for (const candidate of candidates) {
+    const url = normalizeUrl(candidate);
+    if (url && isUsableAppUrl(url)) return url;
+  }
 
-  const preview = process.env.VERCEL_URL?.replace(/\/$/, "");
-  if (preview) return `https://${preview}`;
-
-  return "http://localhost:3000";
+  return "https://myrent-ca.vercel.app";
 }

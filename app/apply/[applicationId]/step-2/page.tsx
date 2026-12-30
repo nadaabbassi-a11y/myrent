@@ -25,6 +25,7 @@ export default function Step2AddressPage() {
     referencePeriodTo: "",
     currentLandlordName: "",
     currentLandlordPhone: "",
+    noCanadianAddress: false,
   });
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -40,7 +41,11 @@ export default function Step2AddressPage() {
       if (!response.ok) throw new Error("Failed to fetch application");
       const data = await response.json();
       if (data.answers?.address) {
-        setFormData(data.answers.address);
+        setFormData((current) => ({
+          ...current,
+          ...data.answers.address,
+          noCanadianAddress: Boolean(data.answers.address.noCanadianAddress),
+        }));
       }
     } catch (err) {
       console.error("Error fetching application:", err);
@@ -50,8 +55,11 @@ export default function Step2AddressPage() {
   };
 
   const handleNext = async () => {
-    if (!formData.currentAddress || !formData.postalCode) {
-      setError("L'adresse et le code postal sont requis");
+    if (
+      !formData.noCanadianAddress &&
+      (!formData.currentAddress.trim() || !formData.postalCode.trim())
+    ) {
+      setError("L'adresse et le code postal sont requis, ou indiquez que vous n'avez pas d'adresse au Canada");
       return;
     }
 
@@ -64,7 +72,23 @@ export default function Step2AddressPage() {
         {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ data: formData }),
+          body: JSON.stringify({
+            data: formData.noCanadianAddress
+              ? {
+                  noCanadianAddress: true,
+                  currentAddress: "",
+                  city: "",
+                  postalCode: "",
+                  rent: "",
+                  heated: false,
+                  electricity: false,
+                  referencePeriodFrom: "",
+                  referencePeriodTo: "",
+                  currentLandlordName: "",
+                  currentLandlordPhone: "",
+                }
+              : formData,
+          }),
         }
       );
 
@@ -73,7 +97,7 @@ export default function Step2AddressPage() {
         throw new Error(data.error || "Erreur lors de la sauvegarde");
       }
 
-      router.push(`/apply/${applicationId}/step-3`);
+      router.push(`/apply/${applicationId}/step-4`);
     } catch (err: any) {
       setError(err.message || "Erreur lors de la sauvegarde");
     } finally {
@@ -110,7 +134,7 @@ export default function Step2AddressPage() {
             Adresse actuelle
           </h1>
           <p className="text-xl text-neutral-600 font-light">
-            Informations sur votre logement actuel
+            Une seule adresse. Si vous venez d'arriver au Canada, vous pouvez continuer sans.
           </p>
         </motion.div>
 
@@ -124,6 +148,19 @@ export default function Step2AddressPage() {
           </motion.div>
         )}
 
+        <label className="mb-8 flex items-start gap-3 cursor-pointer">
+          <Checkbox
+            checked={formData.noCanadianAddress}
+            onCheckedChange={(checked) =>
+              setFormData({ ...formData, noCanadianAddress: checked === true })
+            }
+          />
+          <span className="text-base font-light text-neutral-700">
+            Je n'ai pas d'adresse au Canada
+          </span>
+        </label>
+
+        {!formData.noCanadianAddress && (
         <div className="space-y-2">
           <motion.div
             initial={{ opacity: 0, y: 10 }}
@@ -236,9 +273,12 @@ export default function Step2AddressPage() {
             transition={{ delay: 0.7 }}
             className="grid grid-cols-1 md:grid-cols-2 gap-6"
           >
+            <p className="md:col-span-2 text-sm font-light text-neutral-600 -mb-2">
+              Période de référence
+            </p>
             <AppleFormField
               id="referencePeriodFrom"
-              label="Période de référence - De"
+              label="Du"
               value={formData.referencePeriodFrom}
               onChange={(value) =>
                 setFormData({ ...formData, referencePeriodFrom: value })
@@ -248,7 +288,7 @@ export default function Step2AddressPage() {
             />
             <AppleFormField
               id="referencePeriodTo"
-              label="Période de référence - À"
+              label="Au"
               value={formData.referencePeriodTo}
               onChange={(value) =>
                 setFormData({ ...formData, referencePeriodTo: value })
@@ -289,6 +329,7 @@ export default function Step2AddressPage() {
             </div>
           </motion.div>
         </div>
+        )}
 
         <motion.div
           initial={{ opacity: 0 }}

@@ -7,10 +7,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/hooks/useAuth";
-import { Settings, User, Mail, Lock, Bell, Shield, Trash2, Save, ArrowLeft, AlertTriangle, X, CheckCircle, AlertCircle, Camera, Upload, XCircle } from "lucide-react";
+import { Settings, User, Mail, Lock, Shield, Trash2, Save, ArrowLeft, AlertTriangle, X, CheckCircle, AlertCircle, Camera, Upload, XCircle } from "lucide-react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { Switch } from "@/components/ui/switch";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 export default function SettingsPage() {
@@ -24,7 +23,6 @@ export default function SettingsPage() {
     currentPassword: "",
     newPassword: "",
     confirmPassword: "",
-    notifications: true,
   });
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -45,7 +43,6 @@ export default function SettingsPage() {
         currentPassword: "",
         newPassword: "",
         confirmPassword: "",
-        notifications: true,
       });
       setProfileImage(user.image || null);
     }
@@ -58,14 +55,54 @@ export default function SettingsPage() {
     setIsSaving(true);
 
     try {
-      // TODO: Implémenter l'API pour mettre à jour les paramètres
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-      
+      if (!user) throw new Error("Session expirée");
+
+      if (formData.name.trim() && formData.name.trim() !== (user.name || "")) {
+        const profilePath =
+          user.role === "LANDLORD" ? "/api/landlord/profile" : "/api/tenant/profile";
+        const profileRes = await fetch(profilePath, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name: formData.name.trim() }),
+        });
+        const profileData = await profileRes.json();
+        if (!profileRes.ok) {
+          throw new Error(profileData.error || "Impossible de mettre à jour le nom");
+        }
+      }
+
+      if (formData.newPassword || formData.currentPassword || formData.confirmPassword) {
+        if (formData.newPassword !== formData.confirmPassword) {
+          throw new Error("Les nouveaux mots de passe ne correspondent pas");
+        }
+        if (!formData.currentPassword || formData.newPassword.length < 6) {
+          throw new Error("Mot de passe actuel requis, nouveau mot de passe d’au moins 6 caractères");
+        }
+        const passwordRes = await fetch("/api/user/password", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            currentPassword: formData.currentPassword,
+            newPassword: formData.newPassword,
+          }),
+        });
+        const passwordData = await passwordRes.json();
+        if (!passwordRes.ok) {
+          throw new Error(passwordData.error || "Impossible de changer le mot de passe");
+        }
+        setFormData((current) => ({
+          ...current,
+          currentPassword: "",
+          newPassword: "",
+          confirmPassword: "",
+        }));
+      }
+
+      await checkSession();
       setSuccess(true);
       setTimeout(() => setSuccess(false), 3000);
     } catch (err) {
-      setError("Erreur lors de la sauvegarde");
-      console.error(err);
+      setError(err instanceof Error ? err.message : "Erreur lors de la sauvegarde");
     } finally {
       setIsSaving(false);
     }
@@ -477,45 +514,11 @@ export default function SettingsPage() {
                 </Card>
               </motion.div>
 
-              {/* Notifications */}
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.3 }}
-              >
-                <Card className="border-neutral-200 shadow-sm rounded-2xl overflow-hidden">
-                  <CardHeader className="border-b border-neutral-200 bg-neutral-50/50">
-                    <CardTitle className="flex items-center gap-3 text-lg font-light text-neutral-900">
-                      <div className="p-2 rounded-lg bg-neutral-100">
-                        <Bell className="h-4 w-4 text-neutral-600" />
-                      </div>
-                      Notifications
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="p-6">
-                    <div className="flex items-center justify-between">
-                      <div className="flex-1">
-                        <p className="text-sm font-medium text-neutral-900 mb-1">
-                          Recevoir des notifications par email
-                        </p>
-                        <p className="text-xs text-neutral-500 font-light">
-                          Restez informé des mises à jour importantes
-                        </p>
-                      </div>
-                      <Switch
-                        checked={formData.notifications}
-                        onCheckedChange={(checked) => setFormData({ ...formData, notifications: checked })}
-                      />
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
-
               {/* Sécurité */}
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.4 }}
+                transition={{ delay: 0.3 }}
               >
                 <Card className="border-red-200 shadow-sm rounded-2xl overflow-hidden">
                   <CardHeader className="border-b border-red-200 bg-red-50/50">

@@ -3,6 +3,8 @@ import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { Role } from "@/lib/types";
 import { buildPipeline } from "@/lib/location-pipeline";
+import { listingRecords } from "@/lib/location-records";
+import { readVerificationFee, readVerificationPayment } from "@/lib/verification-fee";
 
 export async function GET(
   request: NextRequest,
@@ -60,6 +62,9 @@ export async function GET(
 
     const application = listing.applications[0] ?? null;
 
+    const fee = await readVerificationFee(listing.id);
+    const payment = application ? await readVerificationPayment(application.id) : null;
+    const records = await listingRecords(listing.id);
     return NextResponse.json({
       location: {
         id: listing.id,
@@ -79,6 +84,8 @@ export async function GET(
               }
             : null,
         }),
+        verificationFee: { ...fee, paid: Boolean(payment) },
+        ...records,
         invitations: listing.invitations.map((inv) => ({
           email: inv.email,
           token: inv.token,

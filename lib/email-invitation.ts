@@ -12,28 +12,61 @@ try {
   console.warn("Impossible d'initialiser Resend:", error);
 }
 
-interface InvitationEmailProps {
+export interface InvitationEmailProps {
   email: string;
   landlordName: string | null;
   listingTitle: string;
+  listingAddress?: string | null;
+  listingCity?: string | null;
+  listingRent?: number | null;
   invitationToken?: string;
   applicationId?: string;
   invitationUrl?: string;
 }
 
-function invitationHtml({
+function formatRent(rent?: number | null) {
+  if (typeof rent !== "number" || Number.isNaN(rent)) return null;
+  return `${new Intl.NumberFormat("fr-CA").format(rent)} $ / mois`;
+}
+
+function invitationCopy({
   email,
   landlordName,
   listingTitle,
+  listingAddress,
+  listingCity,
+  listingRent,
   invitationUrl,
-}: {
-  email: string;
-  landlordName: string | null;
-  listingTitle: string;
-  invitationUrl: string;
-}) {
-  const who = landlordName ? `<strong>${landlordName}</strong>` : "Un propriétaire";
-  return `
+}: InvitationEmailProps & { invitationUrl: string }) {
+  const who = landlordName || "Un propriétaire";
+  const location = [listingAddress, listingCity].filter(Boolean).join(", ");
+  const rent = formatRent(listingRent);
+  const details = [
+    listingTitle,
+    location || null,
+    rent,
+  ].filter(Boolean) as string[];
+
+  const text = [
+    `${who} vous invite à postuler pour un logement sur MyRent.`,
+    "",
+    ...details,
+    "",
+    "Ouvrez le dossier et postulez ici :",
+    invitationUrl,
+    "",
+    "Ce lien est valable 14 jours.",
+    `Envoyé à ${email}`,
+  ].join("\n");
+
+  const detailHtml = details
+    .map(
+      (line, index) =>
+        `<p style="margin: ${index === 0 ? "0 0 8px" : "0 0 4px"}; font-size: ${index === 0 ? "22px" : "15px"}; color: ${index === 0 ? "#171717" : "#525252"};">${line}</p>`
+    )
+    .join("");
+
+  const html = `
     <!DOCTYPE html>
     <html>
       <head>
@@ -53,14 +86,15 @@ function invitationHtml({
                 </tr>
                 <tr>
                   <td style="padding: 0 32px 32px; color: #404040; font-size: 16px; line-height: 1.6; font-weight: 300;">
-                    <p>${who} vous invite à ouvrir votre dossier pour :</p>
-                    <p style="font-size: 20px; color: #171717;">${listingTitle}</p>
-                    <p style="margin: 28px 0;">
+                    <p><strong>${who}</strong> vous invite à postuler pour :</p>
+                    ${detailHtml}
+                    <p style="margin: 28px 0 12px;">
                       <a href="${invitationUrl}" style="display: inline-block; padding: 14px 28px; background: #171717; color: #ffffff; text-decoration: none; border-radius: 999px;">
-                        Ouvrir le dossier
+                        Postuler
                       </a>
                     </p>
-                    <p style="color: #737373; font-size: 14px;">Le lien est valable 14 jours.</p>
+                    <p style="color: #737373; font-size: 14px;">Le bouton ouvre votre dossier de candidature. Le lien est valable 14 jours.</p>
+                    <p style="color: #a3a3a3; font-size: 12px; word-break: break-all;">${invitationUrl}</p>
                     <p style="color: #a3a3a3; font-size: 12px;">Envoyé à ${email}</p>
                   </td>
                 </tr>
@@ -71,12 +105,56 @@ function invitationHtml({
       </body>
     </html>
   `;
+
+  return {
+    subject: `Invitation MyRent — postulez pour ${listingTitle}`,
+    text,
+    html,
+    invitationUrl,
+  };
+}
+
+async function sendWithBrevo(to: string, subject: string, html: string, text: string) {
+  const apiKey = process.env.BREVO_API_KEY;
+  if (!apiKey) return null;
+  const fromEmail = process.env.BREVO_FROM_EMAIL || "abbssnada@gmail.com";
+  const from = fromEmail.includes("<")
+    ? fromEmail
+    : `MyRent <${fromEmail.replace(/^MyRent\s+/i, "")}>`;
+  const match = from.match(/^(.*)<([^>]+)>$/);
+  const sender = match
+    ? { name: match[1].trim() || "MyRent", email: match[2].trim() }
+    : { name: "MyRent", email: from };
+
+  const response = await fetch("https://api.brevo.com/v3/smtp/email", {
+    method: "POST",
+    headers: {
+      accept: "application/json",
+      "content-type": "application/json",
+      "api-key": apiKey,
+    },
+    body: JSON.stringify({
+      sender,
+      to: [{ email: to }],
+      subject,
+      htmlContent: html,
+      textContent: text,
+    }),
+  });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    return { success: false as const, error: body };
+  }
+  return { success: true as const, provider: "brevo" as const, id: body.messageId };
 }
 
 export async function sendApplicationInvitation({
   email,
   landlordName,
   listingTitle,
+  listingAddress,
+  listingCity,
+  listingRent,
   invitationToken,
   applicationId,
   invitationUrl,
@@ -88,9 +166,26 @@ export async function sendApplicationInvitation({
       ? `${baseUrl}/invite/${invitationToken}?applicationId=${applicationId}`
       : `${baseUrl}/invite/${invitationToken}`);
 
-  const subject = `Invitation MyRent — ${listingTitle}`;
-  const text = `${landlordName || "Un propriétaire"} vous invite à ouvrir votre dossier pour ${listingTitle}.\n\n${url}`;
-  const html = invitationHtml({ email, landlordName, listingTitle, invitationUrl: url });
+  const { subject, text, html } = invitationCopy({
+    email,
+    landlordName,
+    listingTitle,
+    listingAddress,
+    listingCity,
+    listingRent,
+    invitationUrl: url,
+  });
+
+  if (process.env.BREVO_API_KEY) {
+    const brevo = await sendWithBrevo(email, subject, html, text);
+    if (brevo?.success) return { ...brevo, invitationUrl: url };
+    console.error("[invite email] Brevo:", brevo?.error);
+    return {
+      success: false,
+      error: brevo?.error || { message: "L'envoi Brevo a échoué." },
+      invitationUrl: url,
+    };
+  }
 
   if (process.env.SENDGRID_API_KEY) {
     try {
@@ -106,7 +201,7 @@ export async function sendApplicationInvitation({
         text,
         html,
       });
-      return { success: true, provider: "sendgrid" as const };
+      return { success: true, provider: "sendgrid" as const, invitationUrl: url };
     } catch (error) {
       console.error("[invite email] SendGrid:", error);
     }
@@ -120,20 +215,35 @@ export async function sendApplicationInvitation({
         to: email,
         subject,
         html,
+        text,
       });
       if (error) {
         console.error("[invite email] Resend:", error);
-        return { success: false, error };
+        return { success: false, error, invitationUrl: url };
       }
-      return { success: true, provider: "resend" as const, id: data?.id };
+      return { success: true, provider: "resend" as const, id: data?.id, invitationUrl: url };
     } catch (error) {
       console.error("[invite email] Resend:", error);
-      return { success: false, error };
+      return { success: false, error, invitationUrl: url };
     }
   }
 
-  console.warn("[invite email] Aucune clé SendGrid/Resend — courriel non envoyé:", email, url);
+  console.warn("[invite email] Aucune clé d'envoi — courriel non envoyé:", email, url);
   return { success: false, skipped: true, invitationUrl: url };
+}
+
+export function invitationEmailError(error: unknown): string | undefined {
+  const message =
+    typeof error === "object" && error && "message" in error
+      ? String((error as { message?: string }).message)
+      : typeof error === "string"
+        ? error
+        : undefined;
+  if (!message) return undefined;
+  if (message.includes("testing emails") || message.includes("verify a domain")) {
+    return "L'envoi automatique n'atteint que l'adresse du compte Resend tant que myrent.ca n'est pas vérifié.";
+  }
+  return message;
 }
 
 export function generateInvitationToken(): string {

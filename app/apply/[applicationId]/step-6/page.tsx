@@ -2,11 +2,10 @@
 
 import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { AppleFormField } from "@/components/apple-form-field";
+import { AppleButton } from "@/components/apple-button";
 import { ArrowRight, ArrowLeft, Plus, X } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 
 const RELATION_OPTIONS = [
   "Employeur",
@@ -18,14 +17,19 @@ const RELATION_OPTIONS = [
 
 type RelationOption = (typeof RELATION_OPTIONS)[number];
 
+type Reference = {
+  name: string;
+  phone: string;
+  relationship: string;
+  email?: string;
+};
+
 export default function Step6ReferencesPage() {
   const params = useParams();
   const router = useRouter();
   const applicationId = params.applicationId as string;
 
-  const [references, setReferences] = useState<
-    Array<{ name: string; phone: string; relationship: string; email?: string }>
-  >([]);
+  const [references, setReferences] = useState<Reference[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -39,9 +43,9 @@ export default function Step6ReferencesPage() {
       const response = await fetch(`/api/applications/${applicationId}`);
       if (!response.ok) throw new Error("Failed to fetch application");
       const data = await response.json();
-      if (data.answers?.references) {
-        setReferences(data.answers.references || []);
-      }
+      const saved = data.answers?.references;
+      const list = Array.isArray(saved) ? saved : saved?.references;
+      if (Array.isArray(list)) setReferences(list);
     } catch (err) {
       console.error("Error fetching application:", err);
     } finally {
@@ -64,9 +68,7 @@ export default function Step6ReferencesPage() {
   };
 
   const handleNext = async () => {
-    // Validation basique des téléphones de références si renseignés
-    const phoneRegex =
-      /^(\+1[\s\-]?)?(\(?\d{3}\)?[\s\-]?)\d{3}[\s\-]?\d{4}$/;
+    const phoneRegex = /^(\+1[\s\-]?)?(\(?\d{3}\)?[\s\-]?)\d{3}[\s\-]?\d{4}$/;
     for (const ref of references) {
       if (ref.phone && !phoneRegex.test(ref.phone.trim())) {
         setError(
@@ -95,154 +97,185 @@ export default function Step6ReferencesPage() {
       }
 
       router.push(`/apply/${applicationId}/step-7`);
-    } catch (err: any) {
-      setError(err.message || "Erreur lors de la sauvegarde");
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Erreur lors de la sauvegarde");
     } finally {
       setIsSaving(false);
     }
   };
 
   if (isLoading) {
-    return <div className="text-center py-20">Chargement...</div>;
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <p className="text-neutral-600 font-light">Chargement...</p>
+      </div>
+    );
   }
 
   return (
-    <Card className="border-2">
-      <CardHeader>
-        <CardTitle className="text-2xl">Étape 6 : Références</CardTitle>
-        <p className="text-gray-600 mt-2">
-          Ajoutez des références (employeur, ancien propriétaire, etc.)
-        </p>
-      </CardHeader>
-      <CardContent className="space-y-6">
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+      className="bg-white rounded-3xl p-12 md:p-16 shadow-sm"
+    >
+      <div className="max-w-2xl mx-auto">
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.1 }}
+          className="mb-12"
+        >
+          <h1 className="text-5xl md:text-6xl font-light text-neutral-900 mb-4 tracking-tight">
+            Références
+          </h1>
+          <p className="text-xl text-neutral-600 font-light">
+            Employeur, ancien propriétaire ou une personne qui vous connaît.
+          </p>
+        </motion.div>
+
         {error && (
-          <div className="p-4 bg-red-50 border border-red-200 rounded-lg text-red-700">
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="mb-8 p-4 bg-red-50 border border-red-200 rounded-2xl text-red-700 font-light"
+          >
             {error}
-          </div>
+          </motion.div>
         )}
 
-        {references.map((reference, index) => (
-          <div key={index} className="p-4 border rounded-lg space-y-4">
-            <div className="flex justify-between items-center">
-              <h4 className="font-semibold">Référence {index + 1}</h4>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => removeReference(index)}
-              >
-                <X className="h-4 w-4" />
-              </Button>
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <Label>Nom</Label>
-                <Input
-                  value={reference.name}
-                  onChange={(e) => updateReference(index, "name", e.target.value)}
-                  placeholder="Nom complet"
-                />
-              </div>
-              <div>
-                <Label>Relation</Label>
-                <select
-                  className="mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-violet-500 focus:outline-none focus:ring-1 focus:ring-violet-500"
-                  value={
-                    RELATION_OPTIONS.includes(
-                      reference.relationship as RelationOption
-                    )
-                      ? (reference.relationship as RelationOption)
-                      : "Autre"
-                  }
-                  onChange={(e) => {
-                    const value = e.target.value as RelationOption;
-                    if (value === "Autre") {
-                      if (
-                        RELATION_OPTIONS.includes(
-                          reference.relationship as RelationOption
-                        )
-                      ) {
-                        updateReference(index, "relationship", "");
-                      }
-                    } else {
-                      updateReference(index, "relationship", value);
-                    }
-                  }}
+        <div className="space-y-8 mb-8">
+          <AnimatePresence>
+            {references.map((reference, index) => {
+              const knownRelation = RELATION_OPTIONS.includes(
+                reference.relationship as RelationOption
+              );
+              const showCustom =
+                reference.relationship === "Autre" ||
+                (reference.relationship !== "" && !knownRelation);
+
+              return (
+                <motion.div
+                  key={index}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, x: -20 }}
+                  transition={{ duration: 0.3 }}
+                  className="p-6 border border-neutral-200 rounded-2xl bg-neutral-50/50 space-y-6"
                 >
-                  <option value="">Sélectionner</option>
-                  {RELATION_OPTIONS.map((opt) => (
-                    <option key={opt} value={opt}>
-                      {opt}
-                    </option>
-                  ))}
-                </select>
-                {(!RELATION_OPTIONS.includes(
-                  reference.relationship as RelationOption
-                ) ||
-                  (RELATION_OPTIONS.includes(
-                    reference.relationship as RelationOption
-                  ) &&
-                    (reference.relationship as RelationOption) === "Autre")) && (
-                  <Input
-                    className="mt-2"
-                    value={
-                      RELATION_OPTIONS.includes(
-                        reference.relationship as RelationOption
-                      ) && reference.relationship === "Autre"
-                        ? ""
-                        : reference.relationship
-                    }
-                    onChange={(e) =>
-                      updateReference(index, "relationship", e.target.value)
-                    }
-                    placeholder="Précisez la relation (ex: gestionnaire, ami de longue date)"
-                  />
-                )}
-              </div>
-              <div>
-                <Label>Téléphone</Label>
-                <Input
-                  value={reference.phone}
-                  onChange={(e) => updateReference(index, "phone", e.target.value)}
-                  placeholder="514-123-4567"
-                />
-              </div>
-              <div>
-                <Label>Email (optionnel)</Label>
-                <Input
-                  type="email"
-                  value={reference.email || ""}
-                  onChange={(e) => updateReference(index, "email", e.target.value)}
-                  placeholder="email@example.com"
-                />
-              </div>
-            </div>
-          </div>
-        ))}
+                  <div className="flex justify-between items-center">
+                    <h2 className="text-lg font-light text-neutral-900">
+                      Référence {index + 1}
+                    </h2>
+                    <button
+                      type="button"
+                      onClick={() => removeReference(index)}
+                      className="p-2 hover:bg-neutral-200 rounded-full transition-colors"
+                      aria-label="Retirer cette référence"
+                    >
+                      <X className="h-4 w-4 text-neutral-600" />
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <AppleFormField
+                      id={`reference-name-${index}`}
+                      label="Nom"
+                      value={reference.name}
+                      onChange={(value) => updateReference(index, "name", value)}
+                      placeholder="Nom complet"
+                    />
+                    <div className="relative mb-8">
+                      <label className="absolute left-0 top-0 text-xs text-neutral-600 font-light pointer-events-none">
+                        Relation
+                      </label>
+                      <select
+                        className="mt-6 w-full pt-2 pb-3 px-0 border-0 border-b-2 rounded-none bg-transparent font-light text-lg text-neutral-900 border-neutral-200 focus:outline-none focus:ring-0 focus:border-neutral-900 transition-colors"
+                        value={
+                          reference.relationship === ""
+                            ? ""
+                            : knownRelation
+                              ? reference.relationship
+                              : "Autre"
+                        }
+                        onChange={(e) => {
+                          updateReference(index, "relationship", e.target.value);
+                        }}
+                      >
+                        <option value="">Sélectionner</option>
+                        {RELATION_OPTIONS.map((opt) => (
+                          <option key={opt} value={opt}>
+                            {opt}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <AppleFormField
+                      id={`reference-phone-${index}`}
+                      label="Téléphone"
+                      value={reference.phone}
+                      onChange={(value) => updateReference(index, "phone", value)}
+                      placeholder="514-123-4567"
+                      type="tel"
+                      inputMode="tel"
+                    />
+                    <AppleFormField
+                      id={`reference-email-${index}`}
+                      label="Email (optionnel)"
+                      value={reference.email || ""}
+                      onChange={(value) => updateReference(index, "email", value)}
+                      placeholder="email@example.com"
+                      type="email"
+                      inputMode="email"
+                    />
+                    {showCustom && (
+                      <AppleFormField
+                        id={`reference-relationship-${index}`}
+                        label="Précisez la relation"
+                        value={
+                          reference.relationship === "Autre" ? "" : reference.relationship
+                        }
+                        onChange={(value) => updateReference(index, "relationship", value)}
+                        placeholder="ex: gestionnaire, ami de longue date"
+                        className="md:col-span-2"
+                      />
+                    )}
+                  </div>
+                </motion.div>
+              );
+            })}
+          </AnimatePresence>
 
-        <Button variant="outline" onClick={addReference} className="w-full">
-          <Plus className="h-4 w-4 mr-2" />
-          Ajouter une référence
-        </Button>
+          <motion.button
+            type="button"
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+            onClick={addReference}
+            className="w-full py-4 border-2 border-dashed border-neutral-300 rounded-2xl text-neutral-600 font-light hover:border-neutral-900 hover:text-neutral-900 transition-colors flex items-center justify-center gap-2"
+          >
+            <Plus className="h-5 w-5" />
+            Ajouter une référence
+          </motion.button>
+        </div>
 
-        <div className="flex justify-between pt-6">
-          <Button
-            variant="outline"
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.2 }}
+          className="flex justify-between items-center pt-12 mt-8 border-t border-neutral-100"
+        >
+          <AppleButton
+            variant="ghost"
             onClick={() => router.push(`/apply/${applicationId}/step-5`)}
           >
             <ArrowLeft className="h-4 w-4 mr-2" />
             Précédent
-          </Button>
-          <Button
-            onClick={handleNext}
-            disabled={isSaving}
-            className="bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 text-white"
-          >
+          </AppleButton>
+          <AppleButton variant="primary" onClick={handleNext} isLoading={isSaving}>
             Suivant
             <ArrowRight className="h-4 w-4 ml-2" />
-          </Button>
-        </div>
-      </CardContent>
-    </Card>
+          </AppleButton>
+        </motion.div>
+      </div>
+    </motion.div>
   );
 }
-

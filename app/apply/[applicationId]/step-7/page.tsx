@@ -2,11 +2,9 @@
 
 import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { Checkbox } from "@/components/ui/checkbox";
+import { AppleButton } from "@/components/apple-button";
 import { ArrowRight, ArrowLeft, FileText } from "lucide-react";
+import { motion } from "framer-motion";
 
 const REQUIRED_DOCUMENTS = [
   {
@@ -187,20 +185,37 @@ export default function Step7DocumentsPage() {
   };
 
   if (isLoading) {
-    return <div className="text-center py-20">Chargement...</div>;
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <p className="text-neutral-600 font-light">Chargement...</p>
+      </div>
+    );
   }
 
   return (
-    <Card className="border-2">
-      <CardHeader>
-        <CardTitle className="text-2xl">Documents requis</CardTitle>
-        <p className="text-gray-600 mt-2">
-          Veuillez téléverser les documents suivants selon le format CORPIQ
-        </p>
-      </CardHeader>
-      <CardContent className="space-y-6">
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+      className="bg-white rounded-3xl p-12 md:p-16 shadow-sm"
+    >
+      <div className="max-w-2xl mx-auto">
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.1 }}
+          className="mb-12"
+        >
+          <h1 className="text-5xl md:text-6xl font-light text-neutral-900 mb-4 tracking-tight">
+            Documents
+          </h1>
+          <p className="text-xl text-neutral-600 font-light">
+            Pièce d&apos;identité, preuve de revenus, et tout document utile.
+          </p>
+        </motion.div>
+
         {error && (
-          <div className="p-4 bg-red-50 border border-red-200 rounded-lg text-red-700">
+          <div className="mb-8 p-4 bg-red-50 border border-red-200 rounded-2xl text-red-700 font-light">
             {error}
           </div>
         )}
@@ -209,74 +224,63 @@ export default function Step7DocumentsPage() {
           {REQUIRED_DOCUMENTS.map((doc) => (
             <div
               key={doc.id}
-              className="space-y-2 p-6 border-2 border-neutral-200 rounded-2xl bg-white"
+              className="space-y-4 p-6 border border-neutral-200 rounded-2xl bg-neutral-50/50"
             >
-              <div className="flex items-start space-x-3">
-                <Checkbox
+              <label htmlFor={doc.id} className="flex items-start gap-3 cursor-pointer">
+                <input
                   id={doc.id}
+                  type="checkbox"
                   checked={documentsReady[doc.id] || false}
-                  onCheckedChange={() => toggleDocument(doc.id)}
-                  className="mt-1"
+                  onChange={() => toggleDocument(doc.id)}
+                  className="mt-1 w-5 h-5 text-neutral-900 border-neutral-300 focus:ring-neutral-900"
                 />
-                <div className="flex-1">
-                  <Label htmlFor={doc.id} className="text-base font-light text-neutral-900 cursor-pointer block mb-1">
-                    {doc.label}
-                  </Label>
-                  <p className="text-sm text-neutral-500 font-light">
-                    {doc.description}
-                  </p>
-                </div>
-              </div>
-              <div className="pl-9">
-                <p className="text-xs text-neutral-600 mb-2 font-light">
-                  Téléverser ce document (PDF ou image) :
-                </p>
+                <span>
+                  <span className="text-base font-light text-neutral-900 block">{doc.label}</span>
+                  <span className="text-sm text-neutral-500 font-light">{doc.description}</span>
+                </span>
+              </label>
+              <label className="ml-8 inline-flex items-center gap-2 text-sm font-light text-neutral-600 cursor-pointer">
+                <FileText className="h-4 w-4" />
+                Ajouter un fichier
                 <input
                   type="file"
                   accept="application/pdf,image/*"
                   onChange={(e) => handleFileChangeForDoc(doc.label, e)}
-                  className="text-xs"
+                  className="sr-only"
                 />
-              </div>
+              </label>
             </div>
           ))}
         </div>
 
-        <div className="space-y-3">
-          <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
-            <p className="text-sm text-blue-800 mb-2">
-              <FileText className="h-4 w-4 inline mr-2" />
-              Vous pouvez également ajouter d'autres documents
-              complémentaires (PDF ou images). Ces fichiers seront visibles
-              uniquement par le propriétaire pour l'évaluation de votre
-              dossier.
-            </p>
+        <div className="mt-6 space-y-4">
+          <label className="w-full py-4 border-2 border-dashed border-neutral-300 rounded-2xl text-neutral-600 font-light hover:border-neutral-900 hover:text-neutral-900 transition-colors flex items-center justify-center gap-2 cursor-pointer">
+            <FileText className="h-5 w-5" />
+            Autres documents
             <input
               type="file"
               multiple
               accept="application/pdf,image/*"
               onChange={handleFileChange}
-              className="text-sm"
+              className="sr-only"
             />
-            {isUploading && (
-              <p className="text-xs text-blue-700 mt-1">Upload en cours...</p>
-            )}
-          </div>
+          </label>
+          {isUploading && (
+            <p className="text-sm text-neutral-500 font-light">Envoi en cours...</p>
+          )}
 
           {uploadedFiles.length > 0 && (
-            <div className="p-4 border rounded-lg bg-gray-50">
-              <p className="text-sm font-semibold text-gray-800 mb-2">
-                Documents téléversés
-              </p>
-              <ul className="text-sm space-y-1">
+            <div className="p-6 border border-neutral-200 rounded-2xl">
+              <p className="text-base font-light text-neutral-900 mb-3">Documents ajoutés</p>
+              <ul className="space-y-2">
                 {uploadedFiles.map((file, index) => (
-                  <li key={index} className="flex items-center justify-between">
-                    <span className="truncate mr-2">{file.name}</span>
+                  <li key={index} className="flex items-center justify-between gap-4">
+                    <span className="truncate font-light text-neutral-700">{file.name}</span>
                     <a
                       href={file.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-violet-600 text-xs underline"
+                      className="text-sm font-light text-neutral-900 underline underline-offset-4"
                     >
                       Ouvrir
                     </a>
@@ -287,25 +291,21 @@ export default function Step7DocumentsPage() {
           )}
         </div>
 
-        <div className="flex justify-between pt-6">
-          <Button
-            variant="outline"
+        <div className="flex justify-between items-center pt-12 mt-8 border-t border-neutral-100">
+          <AppleButton
+            variant="ghost"
             onClick={() => router.push(`/apply/${applicationId}/step-6`)}
           >
             <ArrowLeft className="h-4 w-4 mr-2" />
             Précédent
-          </Button>
-          <Button
-            onClick={handleNext}
-            disabled={isSaving}
-            className="bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 text-white"
-          >
+          </AppleButton>
+          <AppleButton variant="primary" onClick={handleNext} isLoading={isSaving}>
             Suivant
             <ArrowRight className="h-4 w-4 ml-2" />
-          </Button>
+          </AppleButton>
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </motion.div>
   );
 }
 

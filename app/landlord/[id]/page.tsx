@@ -94,7 +94,7 @@ export default function LandlordProfilePage() {
         <main className="min-h-screen bg-gray-50 py-8">
           <div className="container mx-auto px-4">
             <div className="text-center py-20">
-              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-violet-600 mx-auto mb-4"></div>
+              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-neutral-900 mx-auto mb-4"></div>
               <p className="text-gray-600">Chargement du profil...</p>
             </div>
           </div>
@@ -139,7 +139,7 @@ export default function LandlordProfilePage() {
               <CardContent className="p-6">
                 <div className="flex flex-col md:flex-row gap-6 items-start md:items-center">
                   {landlord.image ? (
-                    <div className="relative w-24 h-24 rounded-full overflow-hidden border-4 border-violet-100">
+                    <div className="relative w-24 h-24 rounded-full overflow-hidden border-4 border-neutral-200">
                       <Image
                         src={landlord.image}
                         alt={landlord.name}
@@ -148,7 +148,7 @@ export default function LandlordProfilePage() {
                       />
                     </div>
                   ) : (
-                    <div className="w-24 h-24 rounded-full bg-gradient-to-br from-violet-400 to-purple-500 flex items-center justify-center text-white text-3xl font-bold">
+                    <div className="w-24 h-24 rounded-full bg-neutral-800 flex items-center justify-center text-white text-3xl font-bold">
                       {landlord.name.charAt(0).toUpperCase()}
                     </div>
                   )}
@@ -163,15 +163,15 @@ export default function LandlordProfilePage() {
                     )}
                     <div className="flex flex-wrap gap-4 text-sm text-gray-600">
                       <div className="flex items-center gap-2">
-                        <Mail className="h-4 w-4 text-violet-600" />
-                        <a href={`mailto:${landlord.email}`} className="hover:text-violet-600 hover:underline">
+                        <Mail className="h-4 w-4 text-neutral-900" />
+                        <a href={`mailto:${landlord.email}`} className="hover:text-neutral-900 hover:underline">
                           {landlord.email}
                         </a>
                       </div>
                       {landlord.phone && (
                         <div className="flex items-center gap-2">
-                          <Phone className="h-4 w-4 text-violet-600" />
-                          <a href={`tel:${landlord.phone}`} className="hover:text-violet-600 hover:underline">
+                          <Phone className="h-4 w-4 text-neutral-900" />
+                          <a href={`tel:${landlord.phone}`} className="hover:text-neutral-900 hover:underline">
                             {landlord.phone}
                           </a>
                         </div>
@@ -180,7 +180,7 @@ export default function LandlordProfilePage() {
                   </div>
                   
                   <div className="text-center">
-                    <div className="text-3xl font-bold text-violet-600">{landlord.listingsCount}</div>
+                    <div className="text-3xl font-bold text-neutral-900">{landlord.listingsCount}</div>
                     <div className="text-sm text-gray-600">Annonce{landlord.listingsCount > 1 ? 's' : ''}</div>
                   </div>
                 </div>
@@ -220,19 +220,19 @@ export default function LandlordProfilePage() {
                             </div>
                           )}
                           <div className="absolute top-3 left-3">
-                            <div className="bg-gradient-to-r from-violet-600 to-purple-600 text-white px-3 py-1.5 rounded-lg font-bold text-sm shadow-lg">
+                            <div className="bg-neutral-900 text-white px-3 py-1.5 rounded-lg font-bold text-sm shadow-lg">
                               ${listing.price}/mois
                             </div>
                           </div>
                         </div>
                         
                         <CardContent className="p-4">
-                          <h3 className="text-lg font-bold text-gray-900 mb-2 line-clamp-1 group-hover:text-violet-600 transition-colors">
+                          <h3 className="text-lg font-bold text-gray-900 mb-2 line-clamp-1 group-hover:text-neutral-900 transition-colors">
                             {listing.title}
                           </h3>
                           
                           <div className="flex items-center text-gray-600 mb-3 text-sm">
-                            <MapPin className="h-3.5 w-3.5 mr-1.5 text-violet-500" />
+                            <MapPin className="h-3.5 w-3.5 mr-1.5 text-neutral-700" />
                             <span>
                               {listing.area ? `${listing.area}, ` : ''}{listing.city}
                             </span>
@@ -240,15 +240,15 @@ export default function LandlordProfilePage() {
                           
                           <div className="flex items-center gap-3 text-sm text-gray-600">
                             <span className="flex items-center gap-1">
-                              <Bed className="h-4 w-4 text-violet-500" />
+                              <Bed className="h-4 w-4 text-neutral-700" />
                               {listing.bedrooms}
                             </span>
                             <span className="flex items-center gap-1">
-                              <Bath className="h-4 w-4 text-violet-500" />
+                              <Bath className="h-4 w-4 text-neutral-700" />
                               {listing.bathrooms}
                             </span>
                             {listing.furnished && (
-                              <Badge className="bg-violet-100 text-violet-800 text-xs">
+                              <Badge className="bg-neutral-100 text-neutral-800 text-xs">
                                 Meublé
                               </Badge>
                             )}

@@ -3,7 +3,7 @@ import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { Role } from "@/lib/types";
 import { z } from "zod";
-import { generateInvitationToken, sendApplicationInvitation } from "@/lib/email-invitation";
+import { generateInvitationToken, invitationEmailError, sendApplicationInvitation } from "@/lib/email-invitation";
 import { getAppUrl } from "@/lib/app-url";
 
 const inviteSchema = z.object({
@@ -61,6 +61,9 @@ export async function POST(
         email,
         landlordName: listing.landlord.user.name,
         listingTitle: listing.title,
+        listingAddress: listing.address,
+        listingCity: listing.city,
+        listingRent: listing.price,
         invitationUrl: `${getAppUrl()}/auth/signin`,
       });
 
@@ -68,6 +71,7 @@ export async function POST(
         applicationId: application.id,
         tenantExists: true,
         emailSent: sent.success,
+        emailError: sent.success ? undefined : invitationEmailError("error" in sent ? sent.error : undefined),
       });
     }
 
@@ -97,12 +101,16 @@ export async function POST(
       email,
       landlordName: listing.landlord.user.name,
       listingTitle: listing.title,
+      listingAddress: listing.address,
+      listingCity: listing.city,
+      listingRent: listing.price,
       invitationToken: invitation.token,
     });
 
     return NextResponse.json({
       invitationSent: true,
       emailSent: sent.success,
+      emailError: sent.success ? undefined : invitationEmailError("error" in sent ? sent.error : undefined),
       inviteUrl: `/invite/${invitation.token}`,
       email,
     });

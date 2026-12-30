@@ -7,6 +7,19 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum ApplicationStatus {
+  DRAFT
+  SUBMITTED
+  ACCEPTED
+  REJECTED
+}
+
+enum ConsentType {
+  CREDIT_CHECK
+  REFERENCES_CONTACT
+  DATA_SHARING
+}
+
 model User {
   id                   String           @id @default(cuid())
   email                String           @unique
@@ -457,7 +470,7 @@ model ApplicationAnswer {
 model Consent {
   id            String      @id @default(cuid())
   applicationId String
-  type          String
+  type          ConsentType
   textVersion   String
   acceptedAt    DateTime    @default(now())
   application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)

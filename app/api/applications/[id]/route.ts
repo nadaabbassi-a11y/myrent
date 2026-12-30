@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { requireRole } from '@/lib/auth'
+import { readVerificationFee, readVerificationPayment } from '@/lib/verification-fee'
 
 export async function GET(
   request: NextRequest,
@@ -113,6 +114,10 @@ export async function GET(
         },
         {} as Record<string, any>
       ),
+      verificationFee: {
+        ...(await readVerificationFee(application.listing.id)),
+        paid: Boolean(await readVerificationPayment(application.id)),
+      },
       consents: application.consents.map((consent) => ({
         type: consent.type,
         textVersion: consent.textVersion,

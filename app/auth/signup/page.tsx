@@ -4,7 +4,15 @@ import { Suspense, useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { AuthLayout } from "@/components/marketing/auth-layout";
+import { GoogleButton } from "@/components/auth/google-button";
 import { useLanguageContext } from "@/contexts/LanguageContext";
+
+function googleErrorMessage(code: string | null, t: (key: string) => string) {
+  if (code === "google_config") return t("auth.google.config");
+  if (code === "google_denied") return t("auth.google.denied");
+  if (code === "google_failed") return t("auth.google.failed");
+  return null;
+}
 
 function SignUpPageContent() {
   const router = useRouter();
@@ -20,13 +28,16 @@ function SignUpPageContent() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
+  const googlePending = searchParams.get("google") === "1";
 
   useEffect(() => {
     const roleParam = searchParams.get("role");
     if (roleParam === "LANDLORD" || roleParam === "TENANT") {
       setFormData((prev) => ({ ...prev, role: roleParam }));
     }
-  }, [searchParams]);
+    const googleError = googleErrorMessage(searchParams.get("error"), t);
+    if (googleError) setError(googleError);
+  }, [searchParams, t]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -109,6 +120,59 @@ function SignUpPageContent() {
         </p>
       )}
 
+      {googlePending ? (
+        <div className="space-y-5">
+          <p className="text-neutral-600 font-light">{t("auth.google.chooseRole")}</p>
+          <div className="grid grid-cols-2 gap-3">
+            {(["TENANT", "LANDLORD"] as const).map((role) => (
+              <button
+                key={role}
+                type="button"
+                onClick={() => setFormData({ ...formData, role })}
+                className={`py-3 rounded-xl border text-base font-light transition-colors ${
+                  formData.role === role
+                    ? "border-[#087A55] bg-[#087A55] text-white"
+                    : "border-neutral-200 text-neutral-600 hover:border-neutral-400"
+                }`}
+              >
+                {t(role === "TENANT" ? "auth.signup.tenant" : "auth.signup.landlord")}
+              </button>
+            ))}
+          </div>
+          <GoogleButton
+            href={`/api/auth/google/finish?role=${formData.role}`}
+            label={t("auth.google.continue")}
+          />
+        </div>
+      ) : (
+        <>
+      <div>
+          <p className="block text-sm font-light text-neutral-600 mb-3">
+            {t("auth.signup.role")}
+          </p>
+          <div className="grid grid-cols-2 gap-3">
+            {(["TENANT", "LANDLORD"] as const).map((role) => (
+              <button
+                key={role}
+                type="button"
+                onClick={() => setFormData({ ...formData, role })}
+                className={`py-3 rounded-xl border text-base font-light transition-colors ${
+                  formData.role === role
+                    ? "border-[#087A55] bg-[#087A55] text-white"
+                    : "border-neutral-200 text-neutral-600 hover:border-neutral-400"
+                }`}
+              >
+                {t(role === "TENANT" ? "auth.signup.tenant" : "auth.signup.landlord")}
+              </button>
+            ))}
+          </div>
+        </div>
+      <GoogleButton
+        href={`/api/auth/google?intent=signup&role=${formData.role}`}
+        label={t("auth.google.continue")}
+      />
+      <p className="my-6 text-center text-sm font-light text-neutral-400">{t("auth.google.or")}</p>
+
       <form onSubmit={handleSubmit} className="space-y-5">
         <div>
           <label htmlFor="name" className="block text-sm font-light text-neutral-600 mb-2">
@@ -119,7 +183,7 @@ function SignUpPageContent() {
             type="text"
             value={formData.name}
             onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-            className="w-full h-12 px-0 bg-transparent border-0 border-b border-neutral-300 text-neutral-900 text-lg font-light focus:outline-none focus:border-neutral-900"
+            className="w-full h-12 px-0 bg-transparent border-0 border-b border-neutral-300 text-neutral-900 text-base focus:outline-none focus:border-neutral-900"
             required
           />
         </div>
@@ -132,7 +196,7 @@ function SignUpPageContent() {
             type="email"
             value={formData.email}
             onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-            className="w-full h-12 px-0 bg-transparent border-0 border-b border-neutral-300 text-neutral-900 text-lg font-light focus:outline-none focus:border-neutral-900"
+            className="w-full h-12 px-0 bg-transparent border-0 border-b border-neutral-300 text-neutral-900 text-base focus:outline-none focus:border-neutral-900"
             required
           />
         </div>
@@ -145,7 +209,7 @@ function SignUpPageContent() {
             type="password"
             value={formData.password}
             onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-            className="w-full h-12 px-0 bg-transparent border-0 border-b border-neutral-300 text-neutral-900 text-lg font-light focus:outline-none focus:border-neutral-900"
+            className="w-full h-12 px-0 bg-transparent border-0 border-b border-neutral-300 text-neutral-900 text-base focus:outline-none focus:border-neutral-900"
             required
             minLength={6}
           />
@@ -159,41 +223,29 @@ function SignUpPageContent() {
             type="password"
             value={formData.confirmPassword}
             onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
-            className="w-full h-12 px-0 bg-transparent border-0 border-b border-neutral-300 text-neutral-900 text-lg font-light focus:outline-none focus:border-neutral-900"
+            className="w-full h-12 px-0 bg-transparent border-0 border-b border-neutral-300 text-neutral-900 text-base focus:outline-none focus:border-neutral-900"
             required
           />
-        </div>
-        <div>
-          <p className="block text-sm font-light text-neutral-600 mb-3">
-            {t("auth.signup.role")}
-          </p>
-          <div className="grid grid-cols-2 gap-3">
-            {(["TENANT", "LANDLORD"] as const).map((role) => (
-              <button
-                key={role}
-                type="button"
-                onClick={() => setFormData({ ...formData, role })}
-                className={`py-3 rounded-xl border text-base font-light transition-colors ${
-                  formData.role === role
-                    ? "border-neutral-900 bg-neutral-900 text-white"
-                    : "border-neutral-200 text-neutral-600 hover:border-neutral-400"
-                }`}
-              >
-                {t(role === "TENANT" ? "auth.signup.tenant" : "auth.signup.landlord")}
-              </button>
-            ))}
-          </div>
         </div>
         <button
           type="submit"
           disabled={isLoading}
-          className="w-full py-4 mt-2 bg-neutral-900 hover:bg-neutral-800 disabled:opacity-50 text-white text-lg font-medium rounded-xl transition-colors"
+          className="btn-ink w-full mt-2 disabled:opacity-50"
         >
           {isLoading ? t("common.loading") : t("auth.signup.createAccount")}
         </button>
       </form>
+        </>
+      )}
 
       <p className="mt-8 text-sm font-light text-neutral-500">
+        En créant un compte, vous acceptez la{" "}
+        <Link href="/confidentialite" className="text-neutral-900 hover:underline">
+          page de confidentialité
+        </Link>
+        .
+      </p>
+      <p className="mt-3 text-sm font-light text-neutral-500">
         {t("auth.signup.hasAccount")}{" "}
         <Link href="/auth/signin" className="text-neutral-900 hover:underline">
           {t("auth.signup.signin")}

@@ -250,7 +250,7 @@ export default function MyAppointmentsPage() {
                           {canApply(appointment) && (
                             <Button
                               size="sm"
-                              className="bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 text-white"
+                              className="bg-neutral-900 hover:bg-neutral-800 text-white font-light"
                               onClick={() => handleStartApplication(appointment.id)}
                               disabled={startingApplication === appointment.id}
                             >

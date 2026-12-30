@@ -5,16 +5,15 @@ import { Button } from "@/components/ui/button"
 import { Logo } from "@/components/logo"
 import { useAuth } from "@/hooks/useAuth"
 import { useLanguageContext } from "@/contexts/LanguageContext"
+import { siteCopy, type SiteLang } from "@/components/marketing/copy"
 import { useNotifications } from "@/hooks/useNotifications"
 import {
   User,
   LogOut,
-  Heart,
   Home,
   MessageSquare,
   Settings,
   HelpCircle,
-  Gift,
   Menu,
   FileText,
   Calendar,
@@ -69,6 +68,7 @@ function LanguageToggle({
 export function Navbar() {
   const { user, isLoading, signOut } = useAuth()
   const { language, changeLanguage, t } = useLanguageContext()
+  const site = siteCopy[(language === "en" ? "en" : "fr") as SiteLang]
   const { notifications } = useNotifications()
 
   const handleLanguageChange = (newLanguage: string) => {
@@ -131,7 +131,7 @@ export function Navbar() {
             </Link>
           </DropdownMenuItem>
           <DropdownMenuItem asChild>
-            <Link href="/landlord/management" className="flex items-center gap-4 w-full py-3">
+            <Link href="/landlord/rent-management" className="flex items-center gap-4 w-full py-3">
               <DollarSign className="h-5 w-5 text-neutral-400" strokeWidth={1.5} />
               <span className="text-base font-light">{t("landlordNav.management")}</span>
             </Link>
@@ -205,13 +205,6 @@ export function Navbar() {
         </Link>
       </DropdownMenuItem>
       <DropdownMenuSeparator />
-      <DropdownMenuItem asChild>
-        <Link href="/invite" className="flex items-center gap-4 w-full py-3">
-          <Gift className="h-5 w-5 text-neutral-400" strokeWidth={1.5} />
-          <span className="text-base font-light">{t("navbar.inviteFriend")}</span>
-        </Link>
-      </DropdownMenuItem>
-      <DropdownMenuSeparator />
       <DropdownMenuItem
         onClick={signOut}
         className="text-red-600 focus:text-red-700 focus:bg-red-50 py-3"
@@ -223,65 +216,85 @@ export function Navbar() {
   )
 
   return (
-    <nav className="border-b border-neutral-200 bg-white/95 backdrop-blur-sm sticky top-0 z-50">
+    <nav className={user ? "sticky top-0 z-50 border-b border-[#E3E8EB] bg-white" : "sticky top-0 z-50 bg-[#F7F4EE]"}>
       <div className="container mx-auto px-4 sm:px-6 py-3.5 md:py-4">
-        <div className="flex items-center justify-between gap-3">
+        <div className="relative flex items-center justify-between gap-3">
           <Link href="/" className="group shrink-0 min-w-0">
             <Logo size="md" showText={true} />
           </Link>
+          {!user && (
+            <div className="hidden min-w-0 flex-1 items-center justify-center gap-7 lg:flex xl:gap-9">
+              {(
+                [
+                  ["/#fonctionnement", site.navFeatures],
+                  ["/#proprietaire", site.navWho],
+                  ["/#locataire", site.navResources],
+                  ["/#tarifs", site.navPricing],
+                  ["/#faq", site.navFaq],
+                ] as const
+              ).map(([href, label]) => (
+                <Link
+                  key={href}
+                  href={href}
+                  className="whitespace-nowrap text-sm font-medium tracking-[-0.011em] text-[#17212B]/70 transition-colors hover:text-[#17212B] focus-visible:outline-none focus-visible:text-[#17212B] focus-visible:underline focus-visible:underline-offset-4"
+                >
+                  {label}
+                </Link>
+              ))}
+            </div>
+          )}
 
           {/* Desktop */}
-          <div className="hidden lg:flex items-center gap-6 xl:gap-8">
+          <div className="hidden shrink-0 items-center gap-4 lg:flex xl:gap-6">
+            {user && (
             <Link
-              href="/#piliers"
+              href={user.role === "TENANT" ? "/tenant" : "/landlord"}
               className="text-base font-light text-neutral-600 hover:text-neutral-900 transition-colors"
             >
-              {t("home.forLandlords")}
+              {user.role === "TENANT" ? t("home.myLocation") : t("home.myLocations")}
             </Link>
-            <Link
-              href={user ? (user.role === "TENANT" ? "/tenant" : "/landlord") : "/#etapes"}
-              className="text-base font-light text-neutral-600 hover:text-neutral-900 transition-colors"
-            >
-              {user
-                ? user.role === "TENANT"
-                  ? t("home.myLocation")
-                  : t("home.myLocations")
-                : t("home.stepsTitle")}
-            </Link>
+            )}
+            {user && (
+              <Link
+                href={user.role === "LANDLORD" ? "/landlord/messages" : "/tenant/messages"}
+                className="text-base font-light text-neutral-600 hover:text-neutral-900 transition-colors"
+              >
+                {t("navbar.messages")}
+                {notifications.messages > 0 ? ` (${notifications.messages})` : ""}
+              </Link>
+            )}
 
-            {isLoading ? (
-              <div className="w-20 h-9 bg-neutral-200 animate-pulse rounded" />
-            ) : user ? (
-              <>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <button className="flex items-center gap-2 px-3 py-2 rounded-full border border-neutral-200 hover:border-neutral-300 transition-colors relative">
-                      <div className="h-9 w-9 rounded-full bg-neutral-800 flex items-center justify-center text-white text-sm font-medium">
-                        {(user.name || user.email).charAt(0).toUpperCase()}
-                      </div>
-                      {notifCount > 0 && (
-                        <span className="absolute -top-0.5 -right-0.5 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center border-2 border-white">
-                          {notifCount > 99 ? "99+" : notifCount}
-                        </span>
-                      )}
-                    </button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-80">
-                    {userMenuContent}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </>
+            {user ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button className="flex items-center gap-2 px-3 py-2 rounded-full border border-neutral-200 hover:border-neutral-300 transition-colors relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#087A55]/40">
+                    <div className="h-9 w-9 rounded-full bg-neutral-800 flex items-center justify-center text-white text-sm font-medium">
+                      {(user.name || user.email).charAt(0).toUpperCase()}
+                    </div>
+                    {notifCount > 0 && (
+                      <span className="absolute -top-0.5 -right-0.5 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center border-2 border-white">
+                        {notifCount > 99 ? "99+" : notifCount}
+                      </span>
+                    )}
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-80">
+                  {userMenuContent}
+                </DropdownMenuContent>
+              </DropdownMenu>
             ) : (
               <>
-                <Link href="/auth/signin">
-                  <Button variant="ghost" className="text-base font-light text-neutral-700 hover:text-neutral-900 h-11 px-4">
-                    {t("common.login")}
-                  </Button>
+                <Link
+                  href="/auth/signin"
+                  className="inline-flex h-10 items-center rounded-[10px] px-3 text-sm font-medium tracking-[-0.011em] text-[#17212B] hover:bg-black/[0.04] focus-visible:outline-none focus-visible:underline focus-visible:underline-offset-4"
+                >
+                  {site.login}
                 </Link>
-                <Link href="/auth/signup">
-                  <Button className="bg-neutral-900 hover:bg-neutral-800 text-white text-base font-light h-11 px-5">
-                    {t("common.signup")}
-                  </Button>
+                <Link
+                  href="/auth/signup?role=LANDLORD"
+                  className="inline-flex h-10 items-center rounded-[10px] border border-[#066b49] bg-[#087A55] px-3.5 text-sm font-medium tracking-[-0.011em] text-white hover:bg-[#075C43] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#087A55]/35"
+                >
+                  {site.trial}
                 </Link>
               </>
             )}
@@ -325,33 +338,26 @@ export function Navbar() {
                         {t("navbar.navigation")}
                       </DropdownMenuLabel>
                       <DropdownMenuItem asChild>
-                        <Link href="/#piliers" className="w-full py-3 text-base font-light">
-                          {t("home.forLandlords")}
-                        </Link>
+                        <Link href="/#fonctionnement" className="w-full py-3 text-base font-light">{site.navFeatures}</Link>
                       </DropdownMenuItem>
                       <DropdownMenuItem asChild>
-                        <Link href="/#etapes" className="w-full py-3 text-base font-light">
-                          {t("home.stepsTitle")}
-                        </Link>
+                        <Link href="/#proprietaire" className="w-full py-3 text-base font-light">{site.navWho}</Link>
                       </DropdownMenuItem>
                       <DropdownMenuItem asChild>
-                        <Link href="/auth/signup?role=TENANT" className="w-full py-3 text-base font-light">
-                          {t("home.heroSecondary")}
-                        </Link>
+                        <Link href="/#locataire" className="w-full py-3 text-base font-light">{site.navResources}</Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem asChild>
+                        <Link href="/#tarifs" className="w-full py-3 text-base font-light">{site.navPricing}</Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem asChild>
+                        <Link href="/#faq" className="w-full py-3 text-base font-light">{site.navFaq}</Link>
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem asChild>
-                        <Link href="/auth/signin" className="w-full py-3 text-base font-light">
-                          {t("common.login")}
-                        </Link>
+                        <Link href="/auth/signin" className="w-full py-3 text-base font-light">{site.login}</Link>
                       </DropdownMenuItem>
                       <DropdownMenuItem asChild>
-                        <Link
-                          href="/auth/signup"
-                          className="w-full py-3 text-base font-medium text-neutral-900"
-                        >
-                          {t("common.signup")}
-                        </Link>
+                        <Link href="/auth/signup?role=LANDLORD" className="w-full py-3 text-base font-medium text-neutral-900">{site.trial}</Link>
                       </DropdownMenuItem>
                     </>
                   )}

@@ -3,6 +3,18 @@ import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { Role } from "@/lib/types";
 import { buildPipeline } from "@/lib/location-pipeline";
+import { listingRecords } from "@/lib/location-records";
+
+function firstImage(raw: string | null) {
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed) && typeof parsed[0] === "string") return parsed[0];
+  } catch {
+    if (raw.startsWith("http") || raw.startsWith("/")) return raw;
+  }
+  return null;
+}
 
 export async function GET(request: NextRequest) {
   try {
@@ -42,14 +54,17 @@ export async function GET(request: NextRequest) {
       },
     });
 
-    return NextResponse.json({
-      locations: applications.map((application) => ({
+    const locations = await Promise.all(
+      applications.map(async (application) => {
+        const records = await listingRecords(application.listing.id);
+        return {
         id: application.listing.id,
         applicationId: application.id,
         title: application.listing.title,
         address: application.listing.address,
         city: application.listing.city,
         rent: application.listing.price,
+        image: firstImage(application.listing.images),
         status: application.status,
         pipeline: buildPipeline({
           application: {
@@ -63,8 +78,12 @@ export async function GET(request: NextRequest) {
         messages: application.messageThread?.messages ?? [],
         threadId: application.messageThread?.id ?? null,
         firstIncompleteStep: application.steps.find((step) => !step.isComplete)?.stepKey ?? "identity",
-      })),
-    });
+        ...records,
+      };
+      })
+    );
+
+    return NextResponse.json({ locations });
   } catch (error) {
     if (error instanceof Error && "statusCode" in error) {
       return NextResponse.json({ error: "Non autorisé" }, { status: 401 });

@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { requireStripe } from '@/lib/stripe'
+import { mandateFrom } from '@/lib/rent-debit'
 import { prisma } from '@/lib/prisma'
+import { ACTION_FEE_KIND, VERIFICATION_FEE_KIND, settleCheckoutSession } from '@/lib/action-fees'
 import Stripe from 'stripe'
 
 const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET
@@ -39,6 +41,14 @@ export async function POST(request: NextRequest) {
         const session = event.data.object as Stripe.Checkout.Session
         
         // Récupérer les métadonnées
+        if (
+          session.metadata?.kind === ACTION_FEE_KIND ||
+          session.metadata?.kind === VERIFICATION_FEE_KIND
+        ) {
+          await settleCheckoutSession(session)
+          break
+        }
+
         const paymentId = session.metadata?.paymentId
         const leaseId = session.metadata?.leaseId
         const userId = session.metadata?.userId
@@ -69,6 +79,7 @@ export async function POST(request: NextRequest) {
           : null
 
         if (!subscriptionId) break
+        if (invoice.subscription_details?.metadata?.kind === 'myrent-active-lease') break
 
         // Trouver le lease avec cet abonnement
         const lease = await prisma.lease.findFirst({
@@ -207,6 +218,36 @@ export async function POST(request: NextRequest) {
       }
 
       default:
+        if (event.type === "payment_intent.succeeded" || event.type === "payment_intent.processing") {
+          const intent = event.data.object as Stripe.PaymentIntent
+          const kind = intent.metadata?.kind
+          if ((kind === "rent" || kind === "rent-debit") && intent.metadata.paymentId) {
+            const paid = event.type === "payment_intent.succeeded"
+            await prisma.payment.update({
+              where: { id: intent.metadata.paymentId },
+              data: paid
+                ? { status: "paid", paidAt: new Date(), stripeId: intent.id }
+                : { status: "processing", stripeId: intent.id },
+            })
+          }
+          if (kind === "rent-debit" && intent.metadata.listingId && intent.payment_method && intent.metadata.customerId && mandateFrom(intent)) {
+            const paymentMethodId = typeof intent.payment_method === "string" ? intent.payment_method : intent.payment_method.id
+            const mandateId = mandateFrom(intent)
+            await prisma.activityLog.create({
+              data: {
+                action: "RENT_MANDATE",
+                entity: "LISTING",
+                entityId: intent.metadata.listingId,
+                metadata: JSON.stringify({
+                  customerId: intent.metadata.customerId,
+                  paymentMethodId,
+                  mandateId: mandateId || null,
+                }),
+              },
+            })
+          }
+          break
+        }
         console.log(`Unhandled event type: ${event.type}`)
     }
 

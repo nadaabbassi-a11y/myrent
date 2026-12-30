@@ -68,7 +68,7 @@ export async function POST(
           leaseId,
           type: 'PAYMENT_CONSENT',
           title: 'Consentement au paiement en ligne',
-          content: `En signant ce document, vous autorisez le prélèvement automatique du loyer mensuel via le système de paiement sécurisé MyRent (Stripe). Cette autorisation est facultative et peut être révoquée à tout moment.`,
+          content: `En signant ce document, vous pouvez autoriser le prélèvement automatique du loyer mensuel via MyRent (prélèvement bancaire). Cette autorisation est facultative et peut être révoquée à tout moment.`,
           version: 1,
         },
       }),

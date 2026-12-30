@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Navbar } from "@/components/navbar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -138,7 +137,6 @@ export default function TenantLeasesPage() {
   if (authLoading || isLoading) {
     return (
       <>
-        <Navbar />
         <main className="min-h-screen bg-gray-50 py-12">
           <div className="container mx-auto px-4">
             <div className="text-center">Chargement...</div>
@@ -154,7 +152,6 @@ export default function TenantLeasesPage() {
 
   return (
     <>
-      <Navbar />
       <main className="min-h-screen bg-gray-50 py-12">
         <div className="container mx-auto px-4 max-w-6xl">
           <div className="mb-8">
@@ -285,7 +282,7 @@ export default function TenantLeasesPage() {
                       variant="outline"
                       className="flex-1"
                     >
-                      <Link href={`/tenant/leases/${lease.id}`}>
+                      <Link href="/tenant#bail">
                         <FileText className="h-4 w-4 mr-2" />
                         Voir le contrat
                       </Link>

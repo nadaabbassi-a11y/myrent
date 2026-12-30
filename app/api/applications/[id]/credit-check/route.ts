@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireAuth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { z } from "zod";
+import { actionFeePaid, createActionCheckout } from "@/lib/action-fees";
 
 const reviewSchema = z.object({
   status: z.enum(["IN_REVIEW", "CLEAR", "CONCERN", "FAILED"]),
@@ -31,6 +32,27 @@ export async function PATCH(
     }
 
     const body = reviewSchema.parse(await request.json());
+    const paid = await actionFeePaid(application.id, "credit");
+    if (!paid) {
+      try {
+        const url = await createActionCheckout({
+          action: "credit",
+          applicationId: application.id,
+          listingId: application.listing.id,
+          email: user.email,
+          userId: user.id,
+        });
+        return NextResponse.json(
+          { error: "Le paiement de 15 $ est requis avant d’enregistrer l’enquête.", url },
+          { status: 402 }
+        );
+      } catch (error) {
+        if (error instanceof Error && error.message.includes("STRIPE_SECRET_KEY")) {
+          return NextResponse.json({ error: "Le prélèvement par carte n’est pas encore branché" }, { status: 503 });
+        }
+        throw error;
+      }
+    }
     const reviewed = ["CLEAR", "CONCERN", "FAILED"].includes(body.status);
 
     const creditCheck = await prisma.creditCheck.upsert({

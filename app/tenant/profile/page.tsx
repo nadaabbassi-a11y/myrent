@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Navbar } from "@/components/navbar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -170,7 +169,6 @@ export default function TenantProfilePage() {
   if (authLoading || isLoading) {
     return (
       <>
-        <Navbar />
         <main className="min-h-screen bg-gray-50 py-12">
           <div className="container mx-auto px-4">
             <div className="text-center">{t("common.loading")}</div>
@@ -186,13 +184,12 @@ export default function TenantProfilePage() {
 
   return (
     <>
-      <Navbar />
       <main className="min-h-screen bg-gray-50 py-12">
         <div className="container mx-auto px-4">
           <div className="max-w-4xl mx-auto">
             <Link
               href="/tenant/dashboard"
-              className="inline-flex items-center gap-2 text-gray-600 hover:text-violet-600 mb-6 transition-colors"
+              className="inline-flex items-center gap-2 text-gray-600 hover:text-neutral-900 mb-6 transition-colors"
             >
               <ArrowLeft className="h-4 w-4" />
               {t("backToDashboard")}
@@ -219,7 +216,7 @@ export default function TenantProfilePage() {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <User className="h-5 w-5 text-violet-600" />
+                    <User className="h-5 w-5 text-neutral-900" />
                     {t("profile.personalInfo")}
                   </CardTitle>
                 </CardHeader>
@@ -271,7 +268,7 @@ export default function TenantProfilePage() {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <DollarSign className="h-5 w-5 text-violet-600" />
+                    <DollarSign className="h-5 w-5 text-neutral-900" />
                     {t("profile.budget")}
                   </CardTitle>
                 </CardHeader>
@@ -325,7 +322,7 @@ export default function TenantProfilePage() {
                     </p>
                   </div>
 
-                  <div className="flex items-start gap-3 p-4 bg-violet-50 rounded-lg border border-violet-200">
+                  <div className="flex items-start gap-3 p-4 bg-neutral-50 rounded-lg border border-neutral-200">
                     <input
                       type="checkbox"
                       id="incomeConsent"
@@ -349,7 +346,7 @@ export default function TenantProfilePage() {
                 <Button
                   type="submit"
                   disabled={isSaving}
-                  className="bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 text-white"
+                  className="bg-neutral-900 hover:bg-neutral-800 text-white font-light"
                 >
                   {isSaving ? (
                     <>

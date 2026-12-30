@@ -44,12 +44,15 @@ export default function Step5OccupantsPage() {
       const response = await fetch(`/api/applications/${applicationId}`);
       if (!response.ok) throw new Error("Failed to fetch application");
       const data = await response.json();
-      if (data.answers?.occupants) {
-        setOccupants(data.answers.occupants || []);
-      }
-      if (data.answers?.coApplicants) {
-        setHasCoApplicants(data.answers.coApplicants.hasCoApplicants || false);
-        setCoApplicants(data.answers.coApplicants.list || []);
+      const saved = data.answers?.occupants;
+      const occupantList = Array.isArray(saved) ? saved : saved?.occupants;
+      if (Array.isArray(occupantList)) setOccupants(occupantList);
+      const coApplicantsData = Array.isArray(saved)
+        ? data.answers?.coApplicants
+        : saved?.coApplicants || data.answers?.coApplicants;
+      if (coApplicantsData) {
+        setHasCoApplicants(Boolean(coApplicantsData.hasCoApplicants));
+        setCoApplicants(Array.isArray(coApplicantsData.list) ? coApplicantsData.list : []);
       }
     } catch (err) {
       console.error("Error fetching application:", err);

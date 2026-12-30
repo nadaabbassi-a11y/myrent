@@ -7,6 +7,7 @@ import { createToken } from '@/lib/auth'
 const signInSchema = z.object({
   email: z.string().email('Email invalide'),
   password: z.string().min(1, 'Le mot de passe est requis'),
+  rememberMe: z.boolean().optional(),
 })
 
 export async function POST(request: NextRequest) {
@@ -109,10 +110,9 @@ export async function POST(request: NextRequest) {
       httpOnly: true,
       secure: isProduction,
       sameSite: 'lax',
-      maxAge: 60 * 60 * 24 * 7, // 7 jours
+      maxAge: validatedData.rememberMe ? 60 * 60 * 24 * 30 : 60 * 60 * 24 * 7,
       path: '/',
-      // Ajouter domain si nécessaire pour Vercel
-      ...(isProduction && { domain: undefined }), // Vercel gère le domain automatiquement
+      ...(isProduction && { domain: undefined }),
     })
 
     return response

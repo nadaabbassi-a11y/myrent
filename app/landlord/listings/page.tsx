@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
-import { Plus, ArrowLeft, Edit, Trash2, Calendar, RefreshCw, ImageIcon, Megaphone, GitBranch } from "lucide-react";
+import { Plus, ArrowLeft, RefreshCw, Megaphone, GitBranch } from "lucide-react";
 import { motion } from "framer-motion";
 import Image from "next/image";
 
@@ -185,7 +185,7 @@ export default function LandlordListingsPage() {
             className="mb-12"
           >
             <Link
-              href="/landlord/advertise"
+              href="/landlord"
               className="inline-flex items-center gap-2 text-neutral-600 hover:text-neutral-900 mb-6 transition-colors text-sm font-light"
             >
               <ArrowLeft className="h-4 w-4" />
@@ -273,104 +273,43 @@ export default function LandlordListingsPage() {
               </Link>
             </motion.div>
           ) : (
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {listings.map((listing, index) => (
-                <motion.div
-                  key={listing.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3, delay: index * 0.05 }}
-                  className="group"
-                >
-                  <div className="bg-neutral-50 rounded-2xl overflow-hidden hover:bg-neutral-100 transition-all border border-neutral-200 hover:border-neutral-300 h-full flex flex-col">
-                    {/* Image Preview */}
-                    {listing.images && listing.images.length > 0 ? (
-                      <div className="relative w-full aspect-[4/3] bg-neutral-200">
-                        <Image
-                          src={listing.images[0]}
-                          alt={listing.title}
-                          fill
-                          className="object-cover"
-                          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                        />
-                      </div>
-                    ) : (
-                      <div className="relative w-full aspect-[4/3] bg-neutral-200 flex items-center justify-center">
-                        <ImageIcon className="h-12 w-12 text-neutral-400" />
-                      </div>
-                    )}
-
-                    {/* Content */}
-                    <div className="p-8 flex flex-col flex-1">
-                      {/* Title */}
-                      <div className="mb-6">
-                        <h3 className="text-2xl font-light text-neutral-900 mb-2">
-                          {listing.title}
-                        </h3>
-                        {listing.description && (
-                          <p className="text-base text-neutral-600 font-light line-clamp-2">
-                            {listing.description}
-                          </p>
-                        )}
-                      </div>
-                    
-                      {/* Price and Address */}
-                      <div className="space-y-3 mb-6 flex-1">
-                        <div className="flex items-baseline gap-2">
-                          <span className="text-3xl font-light text-neutral-900">
-                            {listing.price.toLocaleString('fr-CA')} $
-                          </span>
-                          <span className="text-neutral-600 font-light">/mois</span>
+            <div className="overflow-x-auto border border-[#E3E8EB] bg-white">
+              <table className="w-full min-w-[720px] text-left text-sm">
+                <thead className="border-b border-[#E3E8EB] text-[#64717B]">
+                  <tr>
+                    <th className="px-4 py-2 font-medium">Logement</th>
+                    <th className="px-4 py-2 font-medium">Adresse</th>
+                    <th className="px-4 py-2 font-medium text-right">Loyer</th>
+                    <th className="px-4 py-2 font-medium">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {listings.map((listing) => (
+                    <tr key={listing.id} className="border-b border-[#E3E8EB] last:border-0">
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-3">
+                          {listing.images?.[0] ? (
+                            <Image src={listing.images[0]} alt="" width={56} height={40} className="h-10 w-14 object-cover" />
+                          ) : (
+                            <span className="flex h-10 w-14 items-center justify-center bg-[#F0F3F4] text-[10px] text-[#8A969E]">Photo</span>
+                          )}
+                          <span className="font-medium text-[#17212B]">{listing.title}</span>
                         </div>
-                        
-                        {listing.address && (
-                          <div className="text-sm text-neutral-600 font-light">
-                            {shortenAddress(listing.address, listing.city, listing.area)}
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Actions */}
-                      <div className="flex items-center gap-2 pt-6 border-t border-neutral-200">
-                      <Link href={`/landlord/publish/${listing.id}`} className="flex-1">
-                        <Button
-                          variant="ghost"
-                          className="w-full h-11 text-neutral-600 hover:text-neutral-900 hover:bg-neutral-200 font-light"
-                        >
-                          <Megaphone className="h-4 w-4 mr-2" />
-                          Publier
-                        </Button>
-                      </Link>
-                      <Link href={`/landlord/listings/${listing.id}/edit`} className="flex-1">
-                        <Button 
-                          variant="ghost" 
-                          className="w-full h-11 text-neutral-600 hover:text-neutral-900 hover:bg-neutral-200 font-light"
-                        >
-                          <Edit className="h-4 w-4 mr-2" />
-                          Modifier
-                        </Button>
-                      </Link>
-                      <Link href={`/landlord/listings/${listing.id}/slots`} className="flex-1">
-                        <Button 
-                          variant="ghost" 
-                          className="w-full h-11 text-neutral-600 hover:text-neutral-900 hover:bg-neutral-200 font-light"
-                        >
-                          <Calendar className="h-4 w-4 mr-2" />
-                          Créneaux
-                        </Button>
-                      </Link>
-                      <Button
-                        variant="ghost"
-                        className="h-11 w-11 text-neutral-600 hover:text-red-600 hover:bg-red-50 font-light p-0"
-                        onClick={() => handleDelete(listing.id)}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                      </div>
-                    </div>
-                  </div>
-                </motion.div>
-              ))}
+                      </td>
+                      <td className="px-4 py-3 text-[#64717B]">{listing.address ? shortenAddress(listing.address, listing.city, listing.area) : listing.city}</td>
+                      <td className="px-4 py-3 text-right tabular-nums">{listing.price.toLocaleString("fr-CA")} $</td>
+                      <td className="px-4 py-3">
+                        <div className="flex flex-wrap gap-x-3 gap-y-1 text-[#087A55]">
+                          <Link href={`/landlord/listings/${listing.id}/edit`}>Modifier</Link>
+                          <Link href={`/landlord/publish/${listing.id}`}>Publier</Link>
+                          <Link href={`/landlord/listings/${listing.id}/slots`}>Créneaux</Link>
+                          <button type="button" className="text-[#D64545]" onClick={() => handleDelete(listing.id)}>Retirer</button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           )}
         </div>

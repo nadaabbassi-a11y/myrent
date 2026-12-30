@@ -8,14 +8,13 @@ import { CheckCircle } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 const STEPS = [
-  { key: "identity", number: 1, label: "Identité" },
-  { key: "address", number: 2, label: "Adresse" },
-  { key: "status", number: 3, label: "Statut" },
-  { key: "income", number: 4, label: "Revenus" },
-  { key: "occupants", number: 5, label: "Occupants" },
-  { key: "references", number: 6, label: "Références" },
-  { key: "documents", number: 7, label: "Documents" },
-  { key: "consents", number: 8, label: "Consentements" },
+  { key: "identity", number: 1, label: "Identité", route: 1 },
+  { key: "address", number: 2, label: "Adresse", route: 2 },
+  { key: "income", number: 3, label: "Revenus", route: 4 },
+  { key: "occupants", number: 4, label: "Occupants", route: 5 },
+  { key: "references", number: 5, label: "Références", route: 6 },
+  { key: "documents", number: 6, label: "Documents", route: 7 },
+  { key: "consents", number: 7, label: "Consentements", route: 8 },
 ];
 
 export default function ApplicationWizardLayout({
@@ -35,13 +34,9 @@ export default function ApplicationWizardLayout({
   useEffect(() => {
     const stepMatch = pathname.match(/step-(\d+)/);
     if (stepMatch) {
-      const stepNumber = parseInt(stepMatch[1]);
-      if (stepNumber >= 1 && stepNumber <= 8) {
-        const stepKey = STEPS[stepNumber - 1]?.key;
-        if (stepKey) {
-          setCurrentStep(stepKey);
-        }
-      }
+      const route = parseInt(stepMatch[1]);
+      const stepKey = STEPS.find((step) => step.route === route)?.key;
+      if (stepKey) setCurrentStep(stepKey);
     }
   }, [pathname]);
 
@@ -102,7 +97,7 @@ export default function ApplicationWizardLayout({
     <>
       <Navbar />
       <main className="min-h-screen bg-white">
-        <div className="container mx-auto px-6 py-8 max-w-5xl">
+        <div className="container mx-auto px-4 sm:px-6 py-6 max-w-5xl">
           {/* Progress Bar - Apple Style */}
           <motion.div
             initial={{ opacity: 0, y: -20 }}
@@ -117,9 +112,9 @@ export default function ApplicationWizardLayout({
                 {Math.round(progress)}%
               </span>
             </div>
-            <div className="h-1 bg-neutral-100 rounded-full overflow-hidden">
+            <div className="h-1 bg-[#e6ebf1] rounded-full overflow-hidden">
               <motion.div
-                className="h-full bg-neutral-900 rounded-full"
+                className="h-full bg-[#0a2540] rounded-full"
                 initial={{ width: 0 }}
                 animate={{ width: `${progress}%` }}
                 transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
@@ -128,7 +123,34 @@ export default function ApplicationWizardLayout({
           </motion.div>
 
           {/* Progress Steps - Minimalist */}
-          <div className="mb-16 overflow-x-auto pb-4 -mx-6 px-6">
+          <div className="md:hidden sheet p-4 mb-6 space-y-2">
+            <p className="text-sm text-neutral-500 font-light">
+              {completedSteps.length} étape{completedSteps.length > 1 ? "s" : ""} faite{completedSteps.length > 1 ? "s" : ""} sur {STEPS.length}
+            </p>
+            {STEPS.map((step) => {
+              const isCompleted = completedSteps.includes(step.key);
+              const isCurrent = step.key === currentStep;
+              return (
+                <button
+                  key={step.key}
+                  type="button"
+                  onClick={() => {
+                    if (!isCurrent) router.push(`/apply/${params.applicationId}/step-${step.route}`);
+                  }}
+                  className="flex w-full items-center justify-between py-2 text-left border-b border-neutral-100"
+                  aria-current={isCurrent ? "step" : undefined}
+                >
+                  <span className={isCurrent ? "text-sm font-medium text-neutral-900" : "text-sm font-light text-neutral-600"}>
+                    {step.label}
+                  </span>
+                  <span className={`text-xs ${isCompleted ? "text-emerald-700" : isCurrent ? "text-neutral-900" : "text-neutral-400"}`}>
+                    {isCompleted ? "Fait" : isCurrent ? "En cours" : "À venir"}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <div className="hidden md:block mb-16 overflow-x-auto pb-4 -mx-6 px-6">
             <div className="flex items-center gap-4 min-w-max">
               {STEPS.map((step, index) => {
                 const isCompleted = completedSteps.includes(step.key);
@@ -137,11 +159,15 @@ export default function ApplicationWizardLayout({
 
                 return (
                   <div key={step.key} className="flex items-center gap-4">
-                    <motion.div
-                      initial={{ scale: 0.8, opacity: 0 }}
-                      animate={{ scale: 1, opacity: 1 }}
-                      transition={{ delay: index * 0.05 }}
-                      className="flex flex-col items-center"
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!isCurrent) {
+                          router.push(`/apply/${params.applicationId}/step-${step.route}`);
+                        }
+                      }}
+                      className="flex flex-col items-center bg-transparent border-0 p-0 cursor-pointer"
+                      aria-current={isCurrent ? "step" : undefined}
                     >
                       <div
                         className={`w-8 h-8 rounded-full flex items-center justify-center transition-all duration-300 ${
@@ -171,7 +197,7 @@ export default function ApplicationWizardLayout({
                       >
                         {step.label}
                       </span>
-                    </motion.div>
+                    </button>
                     {index < STEPS.length - 1 && (
                       <div
                         className={`h-px w-8 transition-colors ${

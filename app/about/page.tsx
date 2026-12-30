@@ -2,79 +2,38 @@
 
 import Link from "next/link";
 import { Navbar } from "@/components/navbar";
-import { PageHero, MARKETING_IMAGES } from "@/components/marketing/page-hero";
 import { SiteFooter } from "@/components/marketing/site-footer";
-import { Shield, FileCheck, UserCheck, ArrowLeft, Home } from "lucide-react";
-
-const SECTIONS = [
-  {
-    icon: Shield,
-    title: "Vérification des propriétaires",
-    text: "Chaque propriétaire qui publie une annonce sur MyRent doit passer par un processus de vérification rigoureux. Nous vérifions leur identité, leur statut de propriétaire, et leur historique sur la plateforme.",
-  },
-  {
-    icon: FileCheck,
-    title: "Vérification des logements",
-    text: "Tous les logements sont inspectés pour s'assurer qu'ils correspondent à la description, que les photos sont authentiques, et que les informations (prix, caractéristiques, localisation) sont exactes.",
-  },
-  {
-    icon: UserCheck,
-    title: "Système de notation",
-    text: "Après chaque location, les locataires peuvent noter et commenter leur expérience. Ces avis authentiques aident à maintenir la qualité de notre plateforme et à protéger tous les utilisateurs.",
-  },
-];
+import { useLanguageContext } from "@/contexts/LanguageContext";
 
 export default function AboutPage() {
+  const { language } = useLanguageContext();
+  const en = language === "en";
+
   return (
     <>
       <Navbar />
-      <main className="min-h-screen bg-white">
-        <PageHero image={MARKETING_IMAGES.home} size="compact">
-          <Link
-            href="/"
-            className="inline-flex items-center text-white/80 hover:text-white mb-6 text-sm transition-colors"
-          >
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Retour à l&apos;accueil
-          </Link>
-          <h1 className="text-3xl md:text-4xl font-light text-white tracking-tight mb-3">
-            Annonces vérifiées
+      <main className="prose-page min-h-screen bg-[#F7F4EE]">
+        <div className="mx-auto max-w-3xl px-6 py-12">
+          <Link href="/" className="text-sm text-[#64717B]">{en ? "Back home" : "Retour à l'accueil"}</Link>
+          <h1 className="mt-3 text-[28px] font-semibold text-[#17212B]">
+            {en ? "About MyRent" : "À propos de MyRent"}
           </h1>
-          <p className="text-white/85 font-light max-w-lg">
-            Notre engagement pour votre sécurité et votre tranquillité d&apos;esprit
-          </p>
-        </PageHero>
-
-        <section className="py-14 md:py-16 bg-stone-50">
-          <div className="container mx-auto px-6 max-w-3xl space-y-5">
-            {SECTIONS.map(({ icon: Icon, title, text }) => (
-              <div
-                key={title}
-                className="rounded-xl border border-neutral-200 bg-white p-6 md:p-7"
-              >
-                <div className="flex items-start gap-4">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-neutral-100">
-                    <Icon className="h-5 w-5 text-neutral-700" />
-                  </div>
-                  <div>
-                    <h2 className="text-lg font-medium text-neutral-900 mb-2">{title}</h2>
-                    <p className="text-neutral-600 text-sm leading-relaxed">{text}</p>
-                  </div>
-                </div>
-              </div>
-            ))}
+          <div className="mt-8 space-y-4">
+            <p className="sheet p-6">
+              {en
+                ? "MyRent is a tenancy workspace for Quebec. A landlord adds a unit, invites a tenant, keeps the TAL lease, and follows rent, maintenance and messages."
+                : "MyRent est un espace de location pour le Québec. Un propriétaire ajoute un logement, invite un locataire, conserve le bail du TAL, et suit les loyers, l'entretien et les messages."}
+            </p>
+            <p className="sheet p-6">
+              {en
+                ? "Accounts are free. Units, contacts and applications cost nothing until an official lease is in force. Then the monthly price is per active lease: $3 up to 5, $2.75 up to 25, and $2.50 from 26. Automatic rent debit is included. A credit check costs $15. The exact rent goes to the landlord."
+                : "Les comptes sont gratuits. Logements, contacts et candidatures ne coûtent rien tant qu’aucun bail officiel n’est en vigueur. Ensuite, le prix mensuel est par bail actif : 3 $ jusqu’à 5, 2,75 $ jusqu’à 25, et 2,50 $ à partir de 26. Le prélèvement automatique est inclus. Une enquête de crédit coûte 15 $. Le montant exact du loyer va au propriétaire."}
+            </p>
+            <p className="sheet p-6">
+              <Link href="/contact" className="font-medium text-[#087A55]">{en ? "Contact the team" : "Écrire à l'équipe"}</Link>
+            </p>
           </div>
-        </section>
-
-        <section className="py-14 text-center border-t border-neutral-100">
-          <Link
-            href="/listings"
-            className="inline-flex items-center gap-2 bg-neutral-900 hover:bg-neutral-800 text-white font-medium py-3.5 px-8 rounded-xl transition-colors text-sm"
-          >
-            <Home className="h-4 w-4" />
-            Voir les annonces
-          </Link>
-        </section>
+        </div>
       </main>
       <SiteFooter />
     </>

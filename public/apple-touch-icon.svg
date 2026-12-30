@@ -1,18 +1,8 @@
-<svg width="180" height="180" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" style="stop-color:#334155;stop-opacity:1" />
-      <stop offset="50%" style="stop-color:#475569;stop-opacity:1" />
-      <stop offset="100%" style="stop-color:#1e293b;stop-opacity:1" />
-    </linearGradient>
-  </defs>
-  <rect width="180" height="180" fill="url(#grad)" rx="36"/>
-  <!-- Icône maison stylisée -->
-  <g transform="translate(45, 45) scale(0.46875)">
-    <path d="M96 40 L160 80 L160 140 L32 140 L32 80 Z" fill="white" opacity="0.95"/>
-    <rect x="64" y="100" width="64" height="40" fill="white" opacity="0.9"/>
-    <rect x="80" y="100" width="8" height="20" fill="#334155"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180" fill="none">
+  <rect width="180" height="180" rx="40" fill="#f5f5f4"/>
+  <g transform="translate(36, 40) scale(3.375)">
+    <path d="M5 14.2 16 5.5 27 14.2" stroke="#171717" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M8.2 13.4V25.2h15.6V13.4" stroke="#171717" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M13.2 25.2v-6.4h5.6v6.4" stroke="#171717" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
-  <!-- Texte MR stylisé -->
-  <text x="90" y="153" font-family="Arial, sans-serif" font-size="27" fill="white" text-anchor="middle" font-weight="900" opacity="0.9">MR</text>
 </svg>

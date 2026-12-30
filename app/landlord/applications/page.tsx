@@ -175,7 +175,7 @@ export default function LandlordApplicationsPage() {
             transition={{ duration: 0.4 }}
           >
             <Link
-              href="/landlord/advertise"
+              href="/landlord"
               className="inline-flex items-center gap-2 text-neutral-600 hover:text-neutral-900 mb-8 transition-colors group"
             >
               <ArrowLeft className="h-4 w-4 group-hover:-translate-x-1 transition-transform" />

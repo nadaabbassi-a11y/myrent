@@ -2,65 +2,38 @@
 
 import Link from "next/link";
 import { Logo } from "@/components/logo";
+import { siteCopy, type SiteLang } from "@/components/marketing/copy";
 import { useLanguageContext } from "@/contexts/LanguageContext";
 
 export function SiteFooter() {
-  const { t } = useLanguageContext();
+  const { language } = useLanguageContext();
+  const c = siteCopy[language === "en" ? "en" : "fr"] as (typeof siteCopy)[SiteLang];
   const year = new Date().getFullYear();
 
+  const columns = [
+    [c.footerAbout, "/about"],
+    [c.navFeatures, "/#fonctionnement"],
+    [c.footerOwner, "/#proprietaire"],
+    [c.footerTenant, "/#locataire"],
+    [c.footerPricing, "/#tarifs"],
+    [c.navFaq, "/#faq"],
+    [c.footerContact, "/contact"],
+    [c.footerHelp, "/faq"],
+    [c.footerPrivacy, "/confidentialite"],
+    [c.footerTerms, "/conditions"],
+  ] as const;
+
   return (
-    <footer className="border-t border-neutral-200 bg-white">
-      <div className="container mx-auto px-6 py-12">
-        <div className="grid sm:grid-cols-2 md:grid-cols-4 gap-8">
-          <div className="sm:col-span-2">
-            <Logo size="sm" />
-            <p className="mt-3 text-sm text-neutral-500 max-w-xs leading-relaxed">
-              {t("home.heroSubtitle")}
-            </p>
-          </div>
-          <div>
-            <p className="text-xs font-medium text-neutral-900 uppercase tracking-wide mb-3">
-              {t("footer.product")}
-            </p>
-            <ul className="space-y-2 text-sm text-neutral-600">
-              <li>
-                <Link href="/#piliers" className="hover:text-neutral-900">
-                  {t("home.forLandlords")}
-                </Link>
-              </li>
-              <li>
-                <Link href="/#etapes" className="hover:text-neutral-900">
-                  {t("home.stepsTitle")}
-                </Link>
-              </li>
-              <li>
-                <Link href="/auth/signup?role=TENANT" className="hover:text-neutral-900">
-                  {t("home.heroSecondary")}
-                </Link>
-              </li>
-            </ul>
-          </div>
-          <div>
-            <p className="text-xs font-medium text-neutral-900 uppercase tracking-wide mb-3">
-              {t("footer.help")}
-            </p>
-            <ul className="space-y-2 text-sm text-neutral-600">
-              <li>
-                <Link href="/faq" className="hover:text-neutral-900">
-                  {t("navbar.helpCenter")}
-                </Link>
-              </li>
-              <li>
-                <Link href="/contact" className="hover:text-neutral-900">
-                  {t("footer.contact")}
-                </Link>
-              </li>
-            </ul>
-          </div>
+    <footer className="bg-[#17212B] text-white">
+      <div className="mx-auto max-w-6xl px-6 py-12">
+        <Logo size="sm" className="text-white" />
+        <p className="mt-3 max-w-sm text-sm text-white/70">{c.footerPlace}</p>
+        <div className="mt-8 grid grid-cols-2 gap-3 text-sm text-white/70 sm:grid-cols-3">
+          {columns.map(([label, href]) => (
+            <Link key={href} href={href} className="hover:text-white">{label}</Link>
+          ))}
         </div>
-        <p className="mt-10 pt-6 border-t border-neutral-100 text-xs text-neutral-400">
-          © {year} MyRent · Québec
-        </p>
+        <p className="mt-10 text-xs text-white/50">© {year} MyRent.</p>
       </div>
     </footer>
   );

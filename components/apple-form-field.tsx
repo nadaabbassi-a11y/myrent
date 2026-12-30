@@ -42,6 +42,34 @@ export function AppleFormField({
     setHasValue(!!value);
   }, [value]);
 
+  if (type === "date") {
+    return (
+      <div className={cn("mb-8", className)}>
+        <Label htmlFor={id} className="mb-2 block text-sm font-light text-neutral-600">
+          {label}
+          {required && <span className="text-red-500 ml-1">*</span>}
+        </Label>
+        <Input
+          ref={inputRef}
+          id={id}
+          type="date"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          required={required}
+          className={cn(
+            "h-11 w-full px-0 border-0 border-b-2 rounded-none bg-transparent font-light text-base text-neutral-900",
+            "focus:outline-none focus:ring-0 focus:border-neutral-900",
+            error ? "border-red-500 focus:border-red-500" : "border-neutral-200"
+          )}
+        />
+        {error && <p className="mt-2 text-sm text-red-600 font-light">{error}</p>}
+        {helperText && !error && (
+          <p className="mt-2 text-xs text-neutral-500 font-light">{helperText}</p>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className={cn("relative mb-8", className)}>
       <div className="relative">

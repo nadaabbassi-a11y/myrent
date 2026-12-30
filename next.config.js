@@ -86,12 +86,16 @@ const nextConfig = {
   reactStrictMode: true,
   async redirects() {
     return [
-      { source: '/landlord/advertise', destination: '/landlord', permanent: false },
+      { source: '/landlord/advertise', destination: '/landlord/listings', permanent: false },
       { source: '/landlord/pipeline', destination: '/landlord', permanent: false },
-      { source: '/landlord/management', destination: '/landlord', permanent: false },
+      { source: '/landlord/management', destination: '/landlord/rent-management', permanent: false },
       { source: '/listings', destination: '/', permanent: false },
       { source: '/tenant/dashboard', destination: '/tenant', permanent: false },
       { source: '/tenant/favorites', destination: '/tenant', permanent: false },
+      { source: '/invite', destination: '/', permanent: false },
+      { source: '/settings/language', destination: '/settings', permanent: false },
+      { source: '/test', destination: '/', permanent: false },
+      { source: '/debug', destination: '/', permanent: false },
       { source: '/beta', destination: '/', permanent: false },
     ]
   },

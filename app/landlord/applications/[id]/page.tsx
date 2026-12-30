@@ -418,7 +418,7 @@ export default function LandlordApplicationDetailsPage() {
             <Card className="border-2">
               <CardHeader>
                 <CardTitle className="flex items-center gap-3">
-                  <FileText className="h-5 w-5 text-violet-600" />
+                  <FileText className="h-5 w-5 text-neutral-900" />
                   Candidature pour {application.listing.title}
                 </CardTitle>
               </CardHeader>
@@ -426,7 +426,7 @@ export default function LandlordApplicationDetailsPage() {
                 <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
                   <div>
                     <p className="text-gray-700 flex items-center gap-2">
-                      <Home className="h-4 w-4 text-violet-600" />
+                      <Home className="h-4 w-4 text-neutral-900" />
                       <span>
                         {application.listing.address ||
                           `${application.listing.area || ""} ${
@@ -435,7 +435,7 @@ export default function LandlordApplicationDetailsPage() {
                       </span>
                     </p>
                     <p className="text-gray-700 mt-2 flex items-center gap-2">
-                      <User className="h-4 w-4 text-violet-600" />
+                      <User className="h-4 w-4 text-neutral-900" />
                       <span>
                         {application.tenant.user.name ||
                           application.tenant.user.email}
@@ -446,7 +446,7 @@ export default function LandlordApplicationDetailsPage() {
                     </p>
                     {visitDate && (
                       <p className="text-sm text-gray-600 mt-2 flex items-center gap-2">
-                        <Calendar className="h-4 w-4 text-violet-600" />
+                        <Calendar className="h-4 w-4 text-neutral-900" />
                         <span>Visite le {visitDate}</span>
                       </p>
                     )}
@@ -700,7 +700,7 @@ export default function LandlordApplicationDetailsPage() {
                                       href={file.url}
                                       target="_blank"
                                       rel="noopener noreferrer"
-                                      className="text-violet-600 underline"
+                                      className="text-neutral-900 underline"
                                     >
                                       {file.name || `Document ${index + 1}`}
                                     </a>

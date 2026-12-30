@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import Link from "next/link";
-import { Navbar } from "@/components/navbar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -188,7 +187,6 @@ export default function TenantRentManagementDetailsPage() {
   if (authLoading || isLoading) {
     return (
       <>
-        <Navbar />
         <main className="min-h-screen bg-gray-50 py-12">
           <div className="container mx-auto px-4">
             <div className="text-center">Chargement...</div>
@@ -205,7 +203,6 @@ export default function TenantRentManagementDetailsPage() {
   if (!lease) {
     return (
       <>
-        <Navbar />
         <main className="min-h-screen bg-white">
           <div className="container mx-auto px-8 py-20 max-w-5xl">
             <div className="rounded-xl border border-red-200 bg-red-50/30 p-6">
@@ -227,7 +224,6 @@ export default function TenantRentManagementDetailsPage() {
 
   return (
     <>
-      <Navbar />
       <main className="min-h-screen bg-white">
         <div className="container mx-auto px-8 py-20 max-w-5xl">
           <div className="mb-20">
@@ -450,7 +446,7 @@ export default function TenantRentManagementDetailsPage() {
                   variant="outline"
                   className="border-neutral-300 text-neutral-700 hover:bg-neutral-50 h-12 text-base rounded-xl"
                 >
-                  <Link href={`/tenant/leases/${lease.id}`}>
+                  <Link href="/tenant#bail">
                     Voir le contrat complet
                   </Link>
                 </Button>

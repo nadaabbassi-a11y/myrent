@@ -17,6 +17,14 @@ export async function PUT(
     const body = await request.json()
     const data = stepDataSchema.parse(body.data || body)
 
+    if (stepKey === "identity") {
+      const firstName = String(data.firstName || "").trim()
+      const lastName = String(data.lastName || "").trim()
+      if (!data.legalName && firstName && lastName) {
+        data.legalName = `${firstName} ${lastName}`
+      }
+    }
+
     // Validate stepKey
     const validStepKeys = [
       'identity',
@@ -112,14 +120,19 @@ export async function PUT(
       })
 
       // Update step completion
-      await tx.applicationStep.update({
+      await tx.applicationStep.upsert({
         where: {
           applicationId_stepKey: {
             applicationId,
             stepKey,
           },
         },
-        data: {
+        create: {
+          applicationId,
+          stepKey,
+          isComplete: isValid.valid,
+        },
+        update: {
           isComplete: isValid.valid,
         },
       })
@@ -153,7 +166,7 @@ export async function PUT(
 
     console.error('Error saving step:', error)
     return NextResponse.json(
-      { error: 'Failed to save step' },
+      { error: "Impossible d'enregistrer cette étape" },
       { status: 500 }
     )
   }
@@ -164,21 +177,26 @@ function validateStepData(
   data: Record<string, any>
 ): { valid: boolean; error?: string } {
   switch (stepKey) {
-    case 'identity':
-      if (!data.legalName || typeof data.legalName !== 'string') {
-        return { valid: false, error: 'Legal name is required' }
+    case 'identity': {
+      const firstName = String(data.firstName || "").trim()
+      const lastName = String(data.lastName || "").trim()
+      const legalName = String(data.legalName || "").trim()
+      if (!legalName && !(firstName && lastName)) {
+        return { valid: false, error: "Le prénom et le nom sont requis" }
       }
       if (!data.dateOfBirth || typeof data.dateOfBirth !== 'string') {
-        return { valid: false, error: 'Date of birth is required' }
+        return { valid: false, error: "La date de naissance est requise" }
       }
       if (!data.phone || typeof data.phone !== 'string') {
-        return { valid: false, error: 'Phone is required' }
+        return { valid: false, error: "Le téléphone est requis" }
       }
       break
+    }
 
     case 'address':
-      if (!data.currentAddress || typeof data.currentAddress !== 'string') {
-        return { valid: false, error: 'Current address is required' }
+      if (data.noCanadianAddress === true) break
+      if (!data.currentAddress || typeof data.currentAddress !== 'string' || !String(data.currentAddress).trim()) {
+        return { valid: false, error: "L'adresse actuelle est requise" }
       }
       break
 
@@ -193,7 +211,7 @@ function validateStepData(
       if (!data.status || !validStatuses.includes(data.status)) {
         return {
           valid: false,
-          error: `Status must be one of: ${validStatuses.join(', ')}`,
+          error: `Le statut doit être l'un des suivants : ${validStatuses.join(', ')}`,
         }
       }
       break
@@ -203,7 +221,7 @@ function validateStepData(
       const status = data.status || data.previousStatus
       if (status === 'EMPLOYED' || status === 'SELF_EMPLOYED') {
         if (!data.monthlyIncome || typeof data.monthlyIncome !== 'number') {
-          return { valid: false, error: 'Monthly income is required' }
+          return { valid: false, error: "Le revenu mensuel est requis" }
         }
       }
       break

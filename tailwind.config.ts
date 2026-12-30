@@ -19,8 +19,23 @@ const config = {
     },
     extend: {
       fontFamily: {
-        sans: ["Inter", "ui-sans-serif", "system-ui"],
-        serif: ["Georgia", "Times New Roman", "serif"],
+        sans: ["var(--font-sans)", "Inter", "Helvetica Neue", "Arial", "sans-serif"],
+        editorial: ["var(--font-editorial)", "Georgia", "serif"],
+      },
+      fontSize: {
+        xs: ["0.875rem", { lineHeight: "1.45" }],
+        sm: ["1rem", { lineHeight: "1.55" }],
+        base: ["1.125rem", { lineHeight: "1.65" }],
+        lg: ["1.25rem", { lineHeight: "1.6" }],
+        xl: ["1.5rem", { lineHeight: "1.35" }],
+        "2xl": ["1.625rem", { lineHeight: "1.3" }],
+        "3xl": ["2.25rem", { lineHeight: "1.2" }],
+        "4xl": ["2.5rem", { lineHeight: "1.15" }],
+        "5xl": ["2.75rem", { lineHeight: "1.12" }],
+        "6xl": ["3.5rem", { lineHeight: "1.05" }],
+        "7xl": ["4rem", { lineHeight: "1.02" }],
+        "8xl": ["4.5rem", { lineHeight: "1" }],
+        "9xl": ["5rem", { lineHeight: "1" }],
       },
       colors: {
         border: "hsl(var(--border))",

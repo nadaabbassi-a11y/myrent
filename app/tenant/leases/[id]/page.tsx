@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { Navbar } from "@/components/navbar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,6 +12,7 @@ import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Loader2, FileText, Calendar, DollarSign, Home, User, Phone, Mail, MapPin, AlertCircle, CheckCircle } from "lucide-react";
+import { OfficialLeaseNotice } from "@/components/official-lease";
 
 interface Lease {
   id: string;
@@ -224,6 +224,11 @@ export default function LeaseSignPage() {
 
       if (!data.lease) {
         throw new Error("Bail introuvable");
+      }
+
+      if (data.lease.pdfUrl || (!data.lease.ownerSignature && !data.lease.tenantSignature)) {
+        router.replace("/tenant#bail");
+        return;
       }
 
       setLease(data.lease);
@@ -644,7 +649,6 @@ export default function LeaseSignPage() {
   if (authLoading) {
     return (
       <>
-        <Navbar />
         <main className="min-h-screen bg-gray-50 py-12">
           <div className="container mx-auto px-4">
             <div className="text-center">
@@ -660,7 +664,6 @@ export default function LeaseSignPage() {
   if (isLoading) {
     return (
       <>
-        <Navbar />
         <main className="min-h-screen bg-gray-50 py-12">
           <div className="container mx-auto px-4">
             <div className="text-center">
@@ -676,7 +679,6 @@ export default function LeaseSignPage() {
   if (!authLoading && !user) {
     return (
       <>
-        <Navbar />
         <main className="min-h-screen bg-gray-50 py-12">
           <div className="container mx-auto px-4">
             <div className="text-center">
@@ -691,7 +693,6 @@ export default function LeaseSignPage() {
   if (!authLoading && user && user.role !== "TENANT") {
     return (
       <>
-        <Navbar />
         <main className="min-h-screen bg-gray-50 py-12">
           <div className="container mx-auto px-4 max-w-4xl">
             <Card className="border-2 border-red-200 bg-red-50">
@@ -723,7 +724,6 @@ export default function LeaseSignPage() {
   if (!lease) {
     return (
       <>
-        <Navbar />
         <main className="min-h-screen bg-gray-50 py-12">
           <div className="container mx-auto px-4 max-w-4xl">
             <Card className="border-2 border-red-200 bg-red-50">
@@ -764,7 +764,6 @@ export default function LeaseSignPage() {
   if (lease.status === 'FINALIZED' && lease.pdfUrl) {
     return (
       <>
-        <Navbar />
         <main className="min-h-screen bg-gray-50 py-12">
           <div className="container mx-auto px-4 max-w-5xl">
             {renderLeaseStatus()}
@@ -778,7 +777,6 @@ export default function LeaseSignPage() {
   if (error && !lease) {
     return (
       <>
-        <Navbar />
         <main className="min-h-screen bg-gray-50 py-12">
           <div className="container mx-auto px-4 max-w-4xl">
             <Card className="border-2 border-red-200 bg-red-50">
@@ -810,7 +808,6 @@ export default function LeaseSignPage() {
 
   return (
     <>
-      <Navbar />
       <main className="min-h-screen bg-gray-50 py-12">
         <div className="container mx-auto px-4 max-w-5xl">
           {error && (
@@ -827,8 +824,9 @@ export default function LeaseSignPage() {
             <p className="text-gray-600 mb-2">
               Formulaire obligatoire du Tribunal administratif du logement (TAL) du Québec
             </p>
+            <OfficialLeaseNotice />
             <p className="text-xs text-gray-500 italic">
-              Ce document reprend le contenu du formulaire officiel du Tribunal administratif du logement (TAL).
+              Le document ci-dessous ne remplace pas le formulaire du Tribunal. Le bail valide est celui signé sur le site du Tribunal.
             </p>
           </div>
 
@@ -1272,7 +1270,7 @@ export default function LeaseSignPage() {
             <Card className="border-2 bg-gray-50">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <FileText className="h-5 w-5 text-violet-600" />
+                  <FileText className="h-5 w-5 text-neutral-900" />
                   Section 5 - Conditions particulières et clauses additionnelles
                 </CardTitle>
                 <p className="text-sm text-gray-600 mt-1">
@@ -1358,7 +1356,7 @@ export default function LeaseSignPage() {
             <Card className="border-2 border-neutral-200 bg-neutral-50/30">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <FileText className="h-5 w-5 text-violet-600" />
+                  <FileText className="h-5 w-5 text-neutral-900" />
                   Section 6 - Signatures
                 </CardTitle>
               </CardHeader>

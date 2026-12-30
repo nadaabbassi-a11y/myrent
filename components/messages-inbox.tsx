@@ -2,7 +2,6 @@
 
 import { useEffect, useState, Suspense, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Navbar } from "@/components/navbar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -50,7 +49,6 @@ interface Thread {
 }
 
 export function MessagesInbox({ variant = "tenant" }: { variant?: "tenant" | "landlord" }) {
-  const showNavbar = variant === "tenant";
   const { user, isLoading: authLoading } = useAuth();
   const { t } = useLanguageContext();
   const router = useRouter();
@@ -190,7 +188,6 @@ export function MessagesInbox({ variant = "tenant" }: { variant?: "tenant" | "la
   if (authLoading || isLoading) {
     return (
       <>
-        {showNavbar && <Navbar />}
         <main className="min-h-screen bg-gray-50 py-12">
           <div className="container mx-auto px-4">
             <div className="text-center">{t("common.loading")}</div>
@@ -208,7 +205,6 @@ export function MessagesInbox({ variant = "tenant" }: { variant?: "tenant" | "la
 
   return (
     <>
-      {showNavbar && <Navbar />}
       <main className="min-h-screen bg-neutral-50 py-8">
         <div className="container mx-auto px-4 max-w-7xl">
           <motion.div

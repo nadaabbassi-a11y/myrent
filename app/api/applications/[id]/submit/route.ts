@@ -86,7 +86,7 @@ export async function POST(
     if (missingConsents.length > 0) {
       return NextResponse.json(
         {
-          error: 'Missing required consents',
+          error: 'Les consentements obligatoires ne sont pas enregistrés.',
           missingConsents,
         },
         { status: 400 }

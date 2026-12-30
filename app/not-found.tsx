@@ -1,17 +1,14 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { Home, Search } from 'lucide-react';
+import { Home } from 'lucide-react';
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
-      <div className="max-w-md w-full text-center">
+    <div className="min-h-screen flex items-center justify-center bg-[#F5F7F8] px-4">
+      <div className="max-w-md w-full rounded-xl border border-[#E3E8EB] bg-white p-8 text-center">
         <div className="mb-6">
-          <h1 className="text-6xl font-bold text-gray-900 mb-4">404</h1>
-          <h2 className="text-2xl font-semibold text-gray-800 mb-2">
-            Page non trouvée
-          </h2>
-          <p className="text-gray-600 mb-6">
+          <h1 className="text-[28px] font-semibold text-[#17212B] mb-2">Page introuvable</h1>
+          <p className="text-[#64717B] mb-6">
             La page que vous recherchez n'existe pas ou a été déplacée.
           </p>
         </div>
@@ -24,10 +21,7 @@ export default function NotFound() {
             </Link>
           </Button>
           <Button variant="outline" asChild>
-            <Link href="/listings" className="flex items-center gap-2">
-              <Search className="h-4 w-4" />
-              Voir les annonces
-            </Link>
+            <Link href="/auth/signup?role=LANDLORD">Créer un compte</Link>
           </Button>
         </div>
       </div>

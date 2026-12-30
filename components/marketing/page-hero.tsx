@@ -15,11 +15,11 @@ export const MARKETING_IMAGES = {
   auth: UNSPLASH("photo-1522871465649-53a34924fdcc"),
   cta: UNSPLASH("photo-1564013799919-ab600027ffc6"),
   homeCarousel: [
-    UNSPLASH("photo-1522708323590-d24dbb6b0267"),
     UNSPLASH("photo-1568605114967-8130f3a36994"),
     UNSPLASH("photo-1600585154340-be6161a56a0c"),
     UNSPLASH("photo-1570129477492-45c003edd2be"),
     UNSPLASH("photo-1560448204-e02f11c3d0e2"),
+    UNSPLASH("photo-1522708323590-d24dbb6b0267"),
   ],
 } as const;
 
@@ -185,7 +185,7 @@ export function PageHero({
       <div
         className={cn(
           "container mx-auto px-6 relative z-10 w-full",
-          size === "compact" ? "py-16 md:py-20" : "py-20 md:py-28",
+          size === "compact" ? "py-14 md:py-16" : "py-16 md:py-24",
           isCenter && "text-center"
         )}
       >

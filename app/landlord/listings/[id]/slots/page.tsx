@@ -162,7 +162,7 @@ export default function ListingSlotsPage() {
             <div className="mb-6">
               <Link
                 href="/landlord/listings"
-                className="inline-flex items-center gap-2 text-gray-600 hover:text-violet-600 mb-4 transition-colors"
+                className="inline-flex items-center gap-2 text-gray-600 hover:text-neutral-900 mb-4 transition-colors"
               >
                 <ArrowLeft className="h-4 w-4" />
                 Retour aux annonces
@@ -182,7 +182,7 @@ export default function ListingSlotsPage() {
             <Card className="mb-8">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Plus className="h-5 w-5 text-violet-600" />
+                  <Plus className="h-5 w-5 text-neutral-900" />
                   Ajouter un créneau
                 </CardTitle>
               </CardHeader>
@@ -227,7 +227,7 @@ export default function ListingSlotsPage() {
                   <Button
                     type="submit"
                     disabled={isCreating}
-                    className="bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 text-white"
+                    className="bg-neutral-900 hover:bg-neutral-800 text-white font-light"
                   >
                     {isCreating ? "Création..." : "Créer le créneau"}
                   </Button>
@@ -239,7 +239,7 @@ export default function ListingSlotsPage() {
             <Card className="mb-8">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Calendar className="h-5 w-5 text-violet-600" />
+                  <Calendar className="h-5 w-5 text-neutral-900" />
                   Créneaux à venir ({upcomingSlots.length})
                 </CardTitle>
               </CardHeader>

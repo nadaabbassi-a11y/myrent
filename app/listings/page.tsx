@@ -3,7 +3,6 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Navbar } from "@/components/navbar";
-import { PageHero, MARKETING_IMAGES } from "@/components/marketing/page-hero";
 import { SiteFooter } from "@/components/marketing/site-footer";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -202,54 +201,51 @@ export default function ListingsPage() {
   return (
     <>
       <Navbar />
-      <main className="min-h-screen">
-        <PageHero image={MARKETING_IMAGES.listings} size="compact">
-          <h1 className="text-3xl md:text-4xl font-light text-white leading-tight tracking-tight mb-3">
-            Découvrez des logements disponibles
-          </h1>
-          <p className="text-white/85 font-light mb-8 max-w-lg">
-            Recherchez parmi les annonces de locations long terme au Québec
+      <main className="min-h-screen bg-[#F5F7F8]">
+        <div className="mx-auto max-w-6xl px-6 pt-10">
+          <h1 className="text-[28px] font-semibold text-[#17212B]">Logements</h1>
+          <p className="mt-2 text-[#64717B]">
+            Recherchez parmi les annonces de locations long terme au Québec.
           </p>
-          <div className="max-w-2xl">
-                <div className="flex flex-col md:flex-row gap-2 bg-white rounded-3xl p-3 shadow-2xl border border-neutral-100 hover:shadow-3xl transition-all duration-500">
-                  <div className="relative flex-1 group">
-                    <Search className="absolute left-5 top-1/2 transform -translate-y-1/2 h-5 w-5 text-neutral-400 transition-colors group-focus-within:text-neutral-900" />
+          <div className="mt-6 max-w-3xl">
+                <div className="flex flex-col md:flex-row gap-2 rounded-xl border border-[#E3E8EB] bg-white p-2">
+                  <div className="relative flex-1">
+                    <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8A969E]" />
                     <input
                       type="text"
-                      placeholder="Rechercher par ville, quartier ou type..."
+                      placeholder="Ville, quartier ou type"
                       value={searchTerm}
                       onChange={(e) => setSearchTerm(e.target.value)}
-                      className="w-full pl-14 pr-5 py-5 rounded-2xl border-0 focus:outline-none text-neutral-900 bg-neutral-50 focus:bg-white transition-all duration-300 text-lg font-light placeholder:text-neutral-400"
+                      className="w-full rounded-[10px] border-0 bg-[#F5F7F8] py-3 pl-11 pr-4 text-sm text-[#17212B] focus:outline-none"
                     />
                   </div>
                   
                   <div className="flex gap-2">
                     <button
                       onClick={() => setShowFilters(!showFilters)}
-                      className="bg-neutral-900 hover:bg-neutral-800 text-white font-light py-5 px-6 rounded-2xl transition-all duration-300 flex items-center justify-center gap-2 text-lg hover:scale-[1.02] active:scale-[0.98]"
+                      className="btn-ink flex items-center gap-2"
                     >
-                      <Filter className="h-5 w-5" />
+                      <Filter className="h-4 w-4" />
                       Filtres
                     </button>
                     
-                    {/* Toggle Vue Liste / Carte - Compact */}
-                    <div className="inline-flex items-center gap-1 bg-neutral-100 rounded-2xl p-1">
+                    <div className="inline-flex items-center gap-1 rounded-[10px] bg-[#F0F3F4] p-1">
                       <button
                         onClick={() => setViewMode("list")}
-                        className={`flex items-center justify-center p-3 rounded-xl font-light text-sm transition-all ${
+                        className={`flex items-center justify-center rounded-lg p-2 ${
                           viewMode === "list"
-                            ? "bg-neutral-900 text-white shadow-sm"
-                            : "text-neutral-600 hover:text-neutral-900"
+                            ? "bg-[#087A55] text-white"
+                            : "text-[#64717B]"
                         }`}
                       >
                         <List className="h-4 w-4" />
                       </button>
                       <button
                         onClick={() => setViewMode("map")}
-                        className={`flex items-center justify-center p-3 rounded-xl font-light text-sm transition-all ${
+                        className={`flex items-center justify-center rounded-lg p-2 ${
                           viewMode === "map"
-                            ? "bg-neutral-900 text-white shadow-sm"
-                            : "text-neutral-600 hover:text-neutral-900"
+                            ? "bg-[#087A55] text-white"
+                            : "text-[#64717B]"
                         }`}
                       >
                         <MapIcon className="h-4 w-4" />
@@ -258,7 +254,7 @@ export default function ListingsPage() {
                   </div>
                 </div>
           </div>
-        </PageHero>
+        </div>
 
         <div className="container mx-auto px-6">
           {/* Filtres */}

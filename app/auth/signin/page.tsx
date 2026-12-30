@@ -4,16 +4,27 @@ import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { AuthLayout } from "@/components/marketing/auth-layout";
+import { GoogleButton } from "@/components/auth/google-button";
 import { useLanguageContext } from "@/contexts/LanguageContext";
+
+function googleErrorMessage(code: string | null, t: (key: string) => string) {
+  if (code === "google_config") return t("auth.google.config");
+  if (code === "google_denied") return t("auth.google.denied");
+  if (code === "google_failed") return t("auth.google.failed");
+  return null;
+}
 
 function SignInPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { t } = useLanguageContext();
   const [formData, setFormData] = useState({ email: "", password: "" });
+  const [rememberMe, setRememberMe] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const showDemoLogin =
+    process.env.NODE_ENV === "development" || process.env.NEXT_PUBLIC_ENABLE_DEMO_LOGIN === "true";
 
   useEffect(() => {
     if (searchParams.get("registered") === "true") {
@@ -21,7 +32,9 @@ function SignInPageContent() {
       const timer = setTimeout(() => setShowSuccess(false), 5000);
       return () => clearTimeout(timer);
     }
-  }, [searchParams]);
+    const googleError = googleErrorMessage(searchParams.get("error"), t);
+    if (googleError) setError(googleError);
+  }, [searchParams, t]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -32,7 +45,7 @@ function SignInPageContent() {
       const response = await fetch("/api/auth/signin", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({ ...formData, rememberMe }),
       });
       const data = await response.json();
 
@@ -42,7 +55,13 @@ function SignInPageContent() {
         return;
       }
 
-      router.push(data.user.role === "TENANT" ? "/tenant" : "/landlord");
+      const next = searchParams.get("next");
+      const safeNext = next && next.startsWith("/") && !next.startsWith("//") ? next : null;
+      if (data.user.role === "TENANT" && safeNext) {
+        router.push(safeNext);
+      } else {
+        router.push(data.user.role === "TENANT" ? "/tenant" : "/landlord");
+      }
     } catch {
       setError(t("errors.errorOccurred") + ". " + t("errors.tryAgain"));
       setIsLoading(false);
@@ -68,6 +87,9 @@ function SignInPageContent() {
         <p className="mb-6 text-sm font-light text-red-700">{error}</p>
       )}
 
+      <GoogleButton href="/api/auth/google?intent=signin" label={t("auth.google.continue")} />
+      <p className="my-6 text-center text-sm font-light text-neutral-400">{t("auth.google.or")}</p>
+
       <form onSubmit={handleSubmit} className="space-y-5">
         <div>
           <label htmlFor="email" className="block text-sm font-light text-neutral-600 mb-2">
@@ -78,7 +100,7 @@ function SignInPageContent() {
             type="email"
             value={formData.email}
             onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-            className="w-full h-12 px-0 bg-transparent border-0 border-b border-neutral-300 text-neutral-900 text-lg font-light placeholder:text-neutral-300 focus:outline-none focus:border-neutral-900"
+            className="w-full h-12 px-0 bg-transparent border-0 border-b border-neutral-300 text-neutral-900 text-base placeholder:text-neutral-300 focus:outline-none focus:border-neutral-900"
             required
           />
         </div>
@@ -91,23 +113,28 @@ function SignInPageContent() {
             type="password"
             value={formData.password}
             onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-            className="w-full h-12 px-0 bg-transparent border-0 border-b border-neutral-300 text-neutral-900 text-lg font-light focus:outline-none focus:border-neutral-900"
+            className="w-full h-12 px-0 bg-transparent border-0 border-b border-neutral-300 text-neutral-900 text-base focus:outline-none focus:border-neutral-900"
             required
           />
         </div>
         <div className="flex items-center justify-between text-sm font-light pt-1">
           <label className="flex items-center gap-2 text-neutral-500">
-            <input type="checkbox" className="rounded accent-neutral-900" />
+            <input
+              type="checkbox"
+              className="rounded accent-neutral-900"
+              checked={rememberMe}
+              onChange={(e) => setRememberMe(e.target.checked)}
+            />
             {t("auth.signin.rememberMe")}
           </label>
-          <Link href="#" className="text-neutral-400 hover:text-neutral-900">
+          <Link href="/auth/forgot-password" className="text-neutral-400 hover:text-neutral-900">
             {t("auth.signin.forgotPassword")}
           </Link>
         </div>
         <button
           type="submit"
           disabled={isLoading}
-          className="w-full py-4 mt-2 bg-neutral-900 hover:bg-neutral-800 disabled:opacity-50 text-white text-lg font-medium rounded-xl transition-colors"
+          className="btn-ink w-full mt-2 disabled:opacity-50"
         >
           {isLoading ? t("common.loading") : t("common.login")}
         </button>
@@ -120,26 +147,28 @@ function SignInPageContent() {
         </Link>
       </p>
 
-      <div className="mt-10 pt-8 border-t border-neutral-100 flex flex-wrap gap-x-5 gap-y-2 text-sm font-light text-neutral-400">
-        <button
-          type="button"
-          className="hover:text-neutral-900"
-          onClick={() =>
-            setFormData({ email: "marie.proprio@myrent.test", password: "Demo1234" })
-          }
-        >
-          {t("auth.signin.demoLandlord")}
-        </button>
-        <button
-          type="button"
-          className="hover:text-neutral-900"
-          onClick={() =>
-            setFormData({ email: "alex.locataire@myrent.test", password: "Demo1234" })
-          }
-        >
-          {t("auth.signin.demoTenant")}
-        </button>
-      </div>
+      {showDemoLogin && (
+        <div id="demo" className="mt-10 pt-8 border-t border-neutral-100 flex flex-wrap gap-x-5 gap-y-2 text-sm font-light text-neutral-400">
+          <button
+            type="button"
+            className="hover:text-neutral-900"
+            onClick={() =>
+              setFormData({ email: "marie.proprio@myrent.test", password: "Demo1234" })
+            }
+          >
+            {t("auth.signin.demoLandlord")}
+          </button>
+          <button
+            type="button"
+            className="hover:text-neutral-900"
+            onClick={() =>
+              setFormData({ email: "alex.locataire@myrent.test", password: "Demo1234" })
+            }
+          >
+            {t("auth.signin.demoTenant")}
+          </button>
+        </div>
+      )}
     </AuthLayout>
   );
 }

@@ -96,9 +96,7 @@ export function computeListingPipeline(input: PipelineInput): ListingPipeline {
       labelKey: "pipeline.stages.lease",
       count: input.leaseId ? 1 : input.applicationsAccepted,
       status: stepStatus("lease", currentStage),
-      href: input.leaseId
-        ? `/landlord/leases/${input.leaseId}`
-        : `/landlord/leases`,
+      href: `/landlord/leases`,
     },
     {
       id: "renting",

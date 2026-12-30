@@ -125,7 +125,7 @@ export async function GET(request: NextRequest) {
       console.error('Stack:', error.stack)
     }
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Une erreur est survenue' },
+      { error: 'Impossible de charger vos candidatures' },
       { status: 500 }
     )
   }

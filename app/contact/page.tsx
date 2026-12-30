@@ -2,10 +2,9 @@
 
 import Link from "next/link";
 import { Navbar } from "@/components/navbar";
-import { PageHero, MARKETING_IMAGES } from "@/components/marketing/page-hero";
 import { SiteFooter } from "@/components/marketing/site-footer";
 import { Input } from "@/components/ui/input";
-import { Mail, MessageSquare, ArrowLeft, Send } from "lucide-react";
+import { Mail, MessageSquare, Send } from "lucide-react";
 import { useState } from "react";
 
 export default function ContactPage() {
@@ -15,32 +14,48 @@ export default function ContactPage() {
     subject: "",
     message: "",
   });
+  const [loading, setLoading] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    alert("Merci pour votre message ! Nous vous répondrons dans les plus brefs délais.");
-    setFormData({ name: "", email: "", subject: "", message: "" });
+    setLoading(true);
+    setNotice(null);
+    setError(null);
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Envoi impossible");
+        return;
+      }
+      setNotice(data.message);
+      setFormData({ name: "", email: "", subject: "", message: "" });
+    } catch {
+      setError("Envoi impossible");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <>
       <Navbar />
-      <main className="min-h-screen bg-white">
-        <PageHero image={MARKETING_IMAGES.auth} size="compact">
-          <Link
-            href="/"
-            className="inline-flex items-center text-white/80 hover:text-white mb-6 text-sm transition-colors"
-          >
-            <ArrowLeft className="h-4 w-4 mr-2" />
+      <main className="prose-page min-h-screen bg-[#F7F4EE]">
+        <div className="mx-auto max-w-4xl px-6 pt-12">
+          <Link href="/" className="text-sm text-[#64717B]">
             Retour à l&apos;accueil
           </Link>
-          <h1 className="text-3xl md:text-4xl font-light text-white tracking-tight mb-3">
-            Support à votre écoute
-          </h1>
-          <p className="text-white/85 font-light max-w-lg">
-            Notre équipe est disponible pour vous aider à chaque étape
+          <h1 className="mt-3 text-[28px] font-semibold text-[#17212B]">Support à votre écoute</h1>
+          <p className="mt-2 text-sm text-[#64717B]">
+            Écrivez-nous pour une question sur votre compte ou votre location.
           </p>
-        </PageHero>
+        </div>
 
         <section className="py-14 md:py-16">
           <div className="container mx-auto px-6 max-w-4xl">
@@ -50,20 +65,9 @@ export default function ContactPage() {
                   <Mail className="h-5 w-5 text-neutral-700" />
                   <h2 className="font-medium text-neutral-900">Contactez-nous</h2>
                 </div>
-                <p className="text-neutral-600 text-sm mb-4">
-                  Envoyez-nous un message et nous vous répondrons dans les 24 heures.
+                <p className="text-neutral-600 text-sm">
+                  Utilisez le formulaire ci-dessous. Nous répondons par courriel dès que possible.
                 </p>
-                <div className="space-y-1 text-sm text-neutral-500">
-                  <p>
-                    <span className="text-neutral-700">Email :</span> support@myrent.com
-                  </p>
-                  <p>
-                    <span className="text-neutral-700">Téléphone :</span> 1-800-MYRENT
-                  </p>
-                  <p>
-                    <span className="text-neutral-700">Horaires :</span> Lun-Ven, 9h-18h
-                  </p>
-                </div>
               </div>
 
               <div className="rounded-xl border border-neutral-200 bg-stone-50 p-6">
@@ -72,7 +76,7 @@ export default function ContactPage() {
                   <h2 className="font-medium text-neutral-900">FAQ</h2>
                 </div>
                 <p className="text-neutral-600 text-sm mb-4">
-                  Consultez nos questions fréquemment posées pour des réponses rapides.
+                  Consultez d’abord les questions fréquentes.
                 </p>
                 <Link
                   href="/faq"
@@ -84,15 +88,13 @@ export default function ContactPage() {
             </div>
 
             <div className="rounded-xl border border-neutral-200 bg-white p-6 md:p-8">
-              <h2 className="text-lg font-medium text-neutral-900 mb-6">
-                Envoyez-nous un message
-              </h2>
+              <h2 className="text-lg font-medium text-neutral-900 mb-6">Envoyez-nous un message</h2>
+              {notice && <p className="mb-4 text-sm text-neutral-700">{notice}</p>}
+              {error && <p className="mb-4 text-sm text-red-700">{error}</p>}
               <form onSubmit={handleSubmit} className="space-y-5">
                 <div className="grid md:grid-cols-2 gap-5">
                   <div>
-                    <label className="block text-sm font-medium text-neutral-700 mb-1.5">
-                      Nom complet
-                    </label>
+                    <label className="block text-sm font-medium text-neutral-700 mb-1.5">Nom complet</label>
                     <Input
                       type="text"
                       value={formData.name}
@@ -102,9 +104,7 @@ export default function ContactPage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-neutral-700 mb-1.5">
-                      Email
-                    </label>
+                    <label className="block text-sm font-medium text-neutral-700 mb-1.5">Courriel</label>
                     <Input
                       type="email"
                       value={formData.email}
@@ -115,9 +115,7 @@ export default function ContactPage() {
                   </div>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-neutral-700 mb-1.5">
-                    Sujet
-                  </label>
+                  <label className="block text-sm font-medium text-neutral-700 mb-1.5">Sujet</label>
                   <Input
                     type="text"
                     value={formData.subject}
@@ -127,9 +125,7 @@ export default function ContactPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-neutral-700 mb-1.5">
-                    Message
-                  </label>
+                  <label className="block text-sm font-medium text-neutral-700 mb-1.5">Message</label>
                   <textarea
                     value={formData.message}
                     onChange={(e) => setFormData({ ...formData, message: e.target.value })}
@@ -138,12 +134,9 @@ export default function ContactPage() {
                     className="w-full px-4 py-3 rounded-xl border border-neutral-200 focus:border-neutral-900 focus:outline-none text-neutral-900 text-sm"
                   />
                 </div>
-                <button
-                  type="submit"
-                  className="w-full h-11 bg-neutral-900 hover:bg-neutral-800 text-white font-medium rounded-xl transition-colors inline-flex items-center justify-center gap-2 text-sm"
-                >
+                <button type="submit" disabled={loading} className="btn-ink w-full gap-2 disabled:opacity-50">
                   <Send className="h-4 w-4" />
-                  Envoyer le message
+                  {loading ? "Envoi…" : "Envoyer le message"}
                 </button>
               </form>
             </div>

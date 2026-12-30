@@ -341,7 +341,7 @@ export default function RentManagementDetailsPage() {
                   variant="outline"
                   className="w-full h-12 text-base rounded-xl border-neutral-300 text-neutral-700 hover:bg-neutral-50"
                 >
-                  <Link href={`/landlord/leases/${lease.id}`}>
+                  <Link href={`/landlord/locations/${lease.application.listing.id}#bail`}>
                     Voir le contrat complet
                   </Link>
                 </Button>

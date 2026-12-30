@@ -506,14 +506,14 @@ export default function EditListingPage() {
           <div className="max-w-4xl mx-auto">
             <Link
               href="/landlord/listings"
-              className="inline-flex items-center gap-2 text-gray-600 hover:text-violet-600 mb-6 transition-colors"
+              className="inline-flex items-center gap-2 text-gray-600 hover:text-neutral-900 mb-6 transition-colors"
             >
               <ArrowLeft className="h-4 w-4" />
               Retour aux annonces
             </Link>
 
             <h1 className="text-3xl font-bold mb-8 text-gray-900 flex items-center gap-3">
-              <Home className="h-8 w-8 text-violet-600" />
+              <Home className="h-8 w-8 text-neutral-900" />
               Modifier l'annonce
             </h1>
 
@@ -571,7 +571,7 @@ export default function EditListingPage() {
                       value={formData.description}
                       onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                       placeholder="Décrivez votre logement..."
-                      className="w-full min-h-[120px] px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-violet-600"
+                      className="w-full min-h-[120px] px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-neutral-900"
                       required
                     />
                   </div>
@@ -747,7 +747,7 @@ export default function EditListingPage() {
                       className={`border-2 border-dashed rounded-lg p-6 text-center transition-colors ${
                         isUploading
                           ? "border-gray-300 bg-gray-50"
-                          : "border-gray-300 hover:border-violet-500 hover:bg-violet-50/50 cursor-pointer"
+                          : "border-gray-300 hover:border-neutral-900 hover:bg-neutral-50 cursor-pointer"
                       }`}
                     >
                       <input
@@ -1032,17 +1032,17 @@ export default function EditListingPage() {
                           <span className="text-sm font-medium text-indigo-700">Laveuse/sécheuse</span>
                         </label>
 
-                        <label className={`flex items-center gap-3 cursor-pointer p-3 rounded-lg transition-all bg-violet-50 border border-violet-200 ${
+                        <label className={`flex items-center gap-3 cursor-pointer p-3 rounded-lg transition-all bg-neutral-50 border border-neutral-200 ${
                           formData.dishwasher ? "opacity-100" : "opacity-50 hover:opacity-70"
                         }`}>
                           <input
                             type="checkbox"
                             checked={formData.dishwasher}
                             onChange={(e) => setFormData({ ...formData, dishwasher: e.target.checked })}
-                            className="rounded w-4 h-4 text-violet-600 focus:ring-violet-500"
+                            className="rounded w-4 h-4 text-neutral-900 focus:ring-neutral-900"
                           />
-                          <Sparkles className="h-5 w-5 text-violet-600" />
-                          <span className="text-sm font-medium text-violet-700">Lave-vaisselle</span>
+                          <Sparkles className="h-5 w-5 text-neutral-900" />
+                          <span className="text-sm font-medium text-neutral-800">Lave-vaisselle</span>
                         </label>
 
                         <label className={`flex items-center gap-3 cursor-pointer p-3 rounded-lg transition-all bg-blue-50 border border-blue-200 ${
@@ -1174,17 +1174,17 @@ export default function EditListingPage() {
                           <span className="text-sm font-medium text-amber-700">Meublé</span>
                         </label>
 
-                        <label className={`flex items-center gap-3 cursor-pointer p-3 rounded-lg transition-all bg-purple-50 border border-purple-200 ${
+                        <label className={`flex items-center gap-3 cursor-pointer p-3 rounded-lg transition-all bg-neutral-50 border border-neutral-200 ${
                           formData.petAllowed ? "opacity-100" : "opacity-50 hover:opacity-70"
                         }`}>
                           <input
                             type="checkbox"
                             checked={formData.petAllowed}
                             onChange={(e) => setFormData({ ...formData, petAllowed: e.target.checked })}
-                            className="rounded w-4 h-4 text-purple-600 focus:ring-purple-500"
+                            className="rounded w-4 h-4 text-neutral-900 focus:ring-neutral-900"
                           />
-                          <Dog className="h-5 w-5 text-purple-600" />
-                          <span className="text-sm font-medium text-purple-700">Animaux acceptés</span>
+                          <Dog className="h-5 w-5 text-neutral-900" />
+                          <span className="text-sm font-medium text-neutral-800">Animaux acceptés</span>
                         </label>
 
                         <label className={`flex items-center gap-3 cursor-pointer p-3 rounded-lg transition-all bg-slate-50 border border-slate-200 ${

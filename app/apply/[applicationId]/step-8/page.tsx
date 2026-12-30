@@ -2,11 +2,10 @@
 
 import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { Checkbox } from "@/components/ui/checkbox";
-import { ArrowLeft, CheckCircle, AlertCircle } from "lucide-react";
+import { AppleButton } from "@/components/apple-button";
+import { VerificationPayment } from "@/components/verification-payment";
+import { ArrowLeft, CheckCircle } from "lucide-react";
+import { motion } from "framer-motion";
 
 const CONSENT_TEXTS = {
   TRUTHFUL_INFO: {
@@ -34,11 +33,6 @@ const CONSENT_TEXTS = {
     text: "Je m'engage par les présentes à signer un bail au plus tard dans un délai raisonnable après avoir été informé que ma demande de location a été acceptée.",
     version: "v1",
   },
-  DEPOSIT: {
-    title: "Dépôt pour frais de vérification",
-    text: "Pour couvrir les frais de vérification, j'ai donné au propriétaire un dépôt qui ne me sera pas remboursé si je refuse de signer un bail après avoir été informé que ma demande de location a été acceptée. Le propriétaire se réserve ses droits pour tout autre dommage subi dans l'éventualité où je refuserais de signer le bail.",
-    version: "v1",
-  },
 };
 
 export default function Step8ConsentsPage() {
@@ -51,9 +45,43 @@ export default function Step8ConsentsPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [applicationData, setApplicationData] = useState<any>(null);
+  const [feePaid, setFeePaid] = useState(false);
 
   useEffect(() => {
     fetchApplication();
+  }, [applicationId]);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const fee = params.get("fee");
+    const sessionId = params.get("session_id");
+    if (fee === "cancel") {
+      setError("Paiement annulé.");
+      window.history.replaceState({}, "", window.location.pathname);
+      return;
+    }
+    if (!sessionId) return;
+    let cancelled = false;
+    (async () => {
+      const res = await fetch("/api/landlord/fees/confirm", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sessionId }),
+      });
+      if (cancelled) return;
+      if (res.ok) {
+        setFeePaid(true);
+        setError(null);
+      } else {
+        const data = await res.json();
+        setError(data.error || "Le paiement n’a pas pu être confirmé.");
+      }
+      window.history.replaceState({}, "", window.location.pathname);
+      fetchApplication();
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [applicationId]);
 
   const fetchApplication = async () => {
@@ -69,6 +97,7 @@ export default function Step8ConsentsPage() {
         existingConsents[c.type] = true;
       });
       setConsents(existingConsents);
+      setFeePaid(Boolean(data.verificationFee?.paid));
     } catch (err) {
       console.error("Error fetching application:", err);
     } finally {
@@ -90,17 +119,25 @@ export default function Step8ConsentsPage() {
 
     try {
       // Save consents
+      const savedTypes: Record<string, string> = {
+        DATA_SHARING: "DATA_SHARING",
+        CORPIQ_CONSENT: "CREDIT_CHECK",
+      };
       for (const [type, accepted] of Object.entries(consents)) {
-        if (accepted) {
+        const storedType = savedTypes[type];
+        if (accepted && storedType) {
           const consentText = CONSENT_TEXTS[type as keyof typeof CONSENT_TEXTS];
-          await fetch(`/api/applications/${applicationId}/consents`, {
+          const consentResponse = await fetch(`/api/applications/${applicationId}/consents`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              type,
+              type: storedType,
               textVersion: consentText.version,
             }),
           });
+          if (!consentResponse.ok) {
+            throw new Error("Les consentements n’ont pas pu être enregistrés.");
+          }
         }
       }
 
@@ -134,7 +171,11 @@ export default function Step8ConsentsPage() {
   };
 
   if (isLoading) {
-    return <div className="text-center py-20">Chargement...</div>;
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <p className="text-neutral-600 font-light">Chargement...</p>
+      </div>
+    );
   }
 
   // Check if required consents are checked (tous obligatoires selon CORPIQ)
@@ -162,101 +203,108 @@ export default function Step8ConsentsPage() {
   const needsIncome = status === 'EMPLOYED' || status === 'SELF_EMPLOYED';
   const incomeStepComplete = !needsIncome || completedSteps.includes('income');
 
-  const canSubmit = hasRequiredConsents && allRequiredStepsComplete && incomeStepComplete;
+  const verificationAmount = Number(applicationData?.verificationFee?.amount || 0);
+  const verificationPayer = applicationData?.verificationFee?.payer === "landlord" ? "landlord" : "tenant";
+  const verificationSettled = verificationAmount <= 0 || verificationPayer === "landlord" || feePaid;
+  const canSubmit = hasRequiredConsents && allRequiredStepsComplete && incomeStepComplete && verificationSettled;
 
   return (
-    <Card className="border-2">
-      <CardHeader>
-        <CardTitle className="text-2xl">Consentements et engagements</CardTitle>
-        <p className="text-gray-600 mt-2">
-          Veuillez lire attentivement et accepter les consentements requis selon le format CORPIQ
-        </p>
-      </CardHeader>
-      <CardContent className="space-y-6">
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+      className="bg-white rounded-3xl p-12 md:p-16 shadow-sm"
+    >
+      <div className="max-w-2xl mx-auto">
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.1 }}
+          className="mb-12"
+        >
+          <h1 className="text-5xl md:text-6xl font-light text-neutral-900 mb-4 tracking-tight">
+            Consentements
+          </h1>
+          <p className="text-xl text-neutral-600 font-light">
+            Les cases marquées d&apos;un astérisque sont requises pour envoyer le dossier.
+          </p>
+        </motion.div>
+
         {error && (
-          <div className="p-4 bg-red-50 border border-red-200 rounded-lg text-red-700 flex items-start gap-2">
-            <AlertCircle className="h-5 w-5 flex-shrink-0 mt-0.5" />
-            <span>{error}</span>
+          <div className="mb-8 p-4 bg-red-50 border border-red-200 rounded-2xl text-red-700 font-light">
+            {error}
           </div>
         )}
 
         <div className="space-y-4">
           {Object.entries(CONSENT_TEXTS).map(([type, consent]) => (
-            <div key={type} className="p-4 border rounded-lg">
-              <div className="flex items-start space-x-3">
-                <Checkbox
-                  id={type}
-                  checked={consents[type] || false}
-                  onCheckedChange={() => toggleConsent(type)}
-                  className="mt-1"
-                />
-                <div className="flex-1">
-                  <Label htmlFor={type} className="font-semibold cursor-pointer">
-                    {consent.title}
-                    {type !== "DEPOSIT" ? (
-                      <span className="text-red-500 ml-1">*</span>
-                    ) : null}
-                  </Label>
-                  <p className="text-sm text-gray-600 mt-1">{consent.text}</p>
-                </div>
-              </div>
-            </div>
+            <label
+              key={type}
+              htmlFor={type}
+              className="flex items-start gap-3 p-6 border border-neutral-200 rounded-2xl bg-neutral-50/50 cursor-pointer"
+            >
+              <input
+                id={type}
+                type="checkbox"
+                checked={consents[type] || false}
+                onChange={() => toggleConsent(type)}
+                className="mt-1 w-5 h-5 text-neutral-900 border-neutral-300 focus:ring-neutral-900"
+              />
+              <span>
+                <span className="text-base font-light text-neutral-900 block">
+                  {consent.title}
+                  <span className="text-neutral-400"> *</span>
+                </span>
+                <span className="text-sm text-neutral-500 font-light mt-1 block">{consent.text}</span>
+              </span>
+            </label>
           ))}
         </div>
 
-        <div className="p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
-          <p className="text-sm text-yellow-800">
-            <AlertCircle className="h-4 w-4 inline mr-2" />
-            Les consentements marqués d'un astérisque (*) sont obligatoires pour soumettre votre candidature selon le format CORPIQ. Votre consentement est valide pour 14 jours calendaires. Si un bail est signé, il reste valide pendant 3 ans après la fin du bail pour récupérer les arriérés de loyer uniquement.
-          </p>
+        <div className="mt-4">
+          <VerificationPayment
+            payPath={`/api/applications/${applicationId}/verification-fee`}
+            amount={verificationAmount}
+            paid={feePaid}
+            payer={verificationPayer}
+            collect={verificationPayer === "tenant"}
+            onPaid={() => setFeePaid(true)}
+          />
         </div>
 
         {!canSubmit && (
-          <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
-            <p className="text-sm text-blue-800 font-semibold mb-2">
-              <AlertCircle className="h-4 w-4 inline mr-2" />
-              Pour soumettre votre candidature, vous devez :
-            </p>
-            <ul className="list-disc list-inside text-sm text-blue-700 space-y-1 ml-6">
-              {!hasRequiredConsents && (
-                <li>Accepter tous les consentements obligatoires (Certification, Autorisation d'échange, CORPIQ, Validité, Engagement)</li>
-              )}
-              {!allRequiredStepsComplete && (
-                <li>Compléter toutes les étapes requises (Identité, Adresse, Statut)</li>
-              )}
-              {!incomeStepComplete && (
-                <li>Compléter l'étape Revenus (requise pour votre statut)</li>
-              )}
+          <div className="mt-6 p-6 border border-neutral-200 rounded-2xl">
+            <p className="text-base font-light text-neutral-900 mb-2">Avant d&apos;envoyer</p>
+            <ul className="space-y-1 text-sm font-light text-neutral-600">
+              {!hasRequiredConsents && <li>Accepter les consentements obligatoires.</li>}
+              {!allRequiredStepsComplete && <li>Compléter l&apos;identité, l&apos;adresse et le statut.</li>}
+              {!incomeStepComplete && <li>Compléter les revenus.</li>}
+              {!verificationSettled && <li>Payer les frais de vérification sur MyRent.</li>}
             </ul>
           </div>
         )}
 
-        <div className="flex justify-between pt-6">
-          <Button
-            variant="outline"
+        <div className="flex justify-between items-center pt-12 mt-8 border-t border-neutral-100">
+          <AppleButton
+            variant="ghost"
             onClick={() => router.push(`/apply/${applicationId}/step-7`)}
             disabled={isSubmitting}
           >
             <ArrowLeft className="h-4 w-4 mr-2" />
             Précédent
-          </Button>
-          <Button
+          </AppleButton>
+          <AppleButton
+            variant="primary"
             onClick={handleSubmit}
-            disabled={isSubmitting || !canSubmit}
-            className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white"
+            disabled={!canSubmit}
+            isLoading={isSubmitting}
           >
-            {isSubmitting ? (
-              "Soumission..."
-            ) : (
-              <>
-                <CheckCircle className="h-4 w-4 mr-2" />
-                Soumettre la candidature
-              </>
-            )}
-          </Button>
+            <CheckCircle className="h-4 w-4 mr-2" />
+            Envoyer le dossier
+          </AppleButton>
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </motion.div>
   );
 }
 

@@ -53,3 +53,9 @@ next-env.d.ts
 /prisma/*.db
 /prisma/*.db-journal
 scripts/
+.env*
+!.env.example
+
+# local scrape / debug dumps
+_files/
+.resend-domains*.html

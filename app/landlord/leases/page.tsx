@@ -19,6 +19,7 @@ interface Lease {
   monthlyRent: number;
   deposit: number;
   status: string;
+  pdfUrl?: string | null;
   signedAt: string | null;
   tenantSignature: {
     id: string;
@@ -360,7 +361,7 @@ export default function LandlordLeasesPage() {
 
                                   {/* Actions */}
                                   <div className="flex flex-col gap-2 flex-shrink-0">
-                                    <Link href={`/landlord/leases/${lease.id}`}>
+                                    <Link href={`/landlord/locations/${lease.application.listing.id}#bail`}>
                                       <Button 
                                         className={`h-11 px-6 rounded-xl font-light transition-all ${
                                           isFinalized 
