@@ -168,7 +168,7 @@ MyRent centralise tout :
 ✅ Loyers Stripe
 
 Je cherche 3 à 5 propriétaires (1–3 logements) pour une beta GRATUITE
-jusqu'en décembre, avec accompagnement perso.
+avec accompagnement perso.
 
 👉 www.my-rent.ca/beta
 
